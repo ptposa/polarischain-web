@@ -153,15 +153,15 @@ const related = [
   </div>
 
   <div class="tbl-wrap tbl-wrap--measure">
-    <table class="tbl">
+    <table class="tbl tbl--related">
       <caption><b>Table 2.</b> What the closest work does, and what it leaves open, by the question it answers.</caption>
       <thead>
         <tr><th scope="col">Question</th><th scope="col">Work</th><th scope="col">What it does</th><th scope="col">What it leaves open</th></tr>
       </thead>
       <tbody>
         {
-          related.map((r) => (
-            <tr>
+          related.map((r, i) => (
+            <tr class:list={{ 'is-first': i === 0 || related[i - 1].cap !== r.cap }}>
               <td data-label="Question" class={`q q--${r.cap.toLowerCase()}`}>{r.cap}</td>
               <th scope="row">
                 {r.who}{' '}
@@ -172,8 +172,8 @@ const related = [
                   </>
                 ))}
               </th>
-              <td data-label="What it does">{r.does}</td>
-              <td data-label="What it leaves open">{r.open}</td>
+              <td data-label="What it does" class="does">{r.does}</td>
+              <td data-label="What it leaves open" class="open">{r.open}</td>
             </tr>
           ))
         }
@@ -183,6 +183,33 @@ const related = [
 </Chapter>
 
 <style>
+  /* Table 2 on phones: the question heads its group once, instead of
+     repeating on every row, and only what is left open keeps a label. */
+  @media (max-width: 640px) {
+    .tbl--related tr:not(.is-first) td.q {
+      display: none;
+    }
+    .tbl--related tr.is-first:not(:first-child) {
+      margin-top: 1.4rem;
+    }
+    .tbl--related td.q {
+      padding-bottom: 0.35rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .tbl--related td.q::before,
+    .tbl--related td.does::before {
+      content: none;
+    }
+    .tbl--related td.open::before {
+      content: 'Leaves open: ';
+    }
+    .tbl--related td.does {
+      color: var(--text-soft);
+    }
+  }
+
   .authorities th {
     width: 12rem;
   }

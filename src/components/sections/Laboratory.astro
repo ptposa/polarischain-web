@@ -42,13 +42,13 @@ const checks = [
       {
         domains.map((r) => (
           <tr>
-            <td>
+            <td class="dom">
               <span class={`dot dot--${r.cls}`} />
               {r.d}
             </td>
-            <td data-label="Posture">{r.posture}</td>
-            <td data-label="Algorithms">{r.algs}</td>
-            <td data-label="Reference floor"><span class={`tag tag--${r.stage}`}>{r.tau}</span></td>
+            <td data-label="Posture" class="pos">{r.posture}</td>
+            <td data-label="Algorithms" class="algs">{r.algs}</td>
+            <td data-label="Reference floor" class="floor"><span class={`tag tag--${r.stage}`}>{r.tau}</span></td>
           </tr>
         ))
       }
@@ -124,10 +124,34 @@ const checks = [
   }
 
 
-  @media (max-width: 560px) {
-    .domains th:nth-child(3),
-    .domains td:nth-child(3) {
-      display: none;
+  /* Table 6 on phones: one line with the domain and its posture, then its
+     algorithms and its floor, without repeating the column names. */
+  @media (max-width: 640px) {
+    .domains td.dom,
+    .domains td.pos {
+      display: inline;
+      width: auto;
+      padding: 0;
+    }
+    .domains td.pos {
+      padding-left: 0.35rem;
+    }
+    .domains td.algs {
+      padding-top: 0.3rem;
+    }
+    .domains td.pos::before {
+      content: '· ';
+      color: var(--text-muted);
+    }
+    .domains td.algs::before,
+    .domains td.floor::before {
+      content: none;
+    }
+    .domains td.algs {
+      color: var(--text-soft);
+    }
+    .domains td.dom {
+      color: var(--text);
     }
   }
 </style>
