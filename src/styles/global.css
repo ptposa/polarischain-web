@@ -1356,6 +1356,97 @@ a[href^='#ref-'] {
   }
 }
 
+/* Table 5 on phones stays a table: five short columns read better side by
+   side than stacked, and the issuer and the subject go on two lines. */
+@media (max-width: 640px) {
+  .tbl.tbl--cost {
+    display: table;
+    width: 100%;
+    font-size: 0.8125rem;
+  }
+  .tbl--cost caption {
+    display: table-caption;
+  }
+  .tbl--cost thead {
+    display: table-header-group;
+  }
+  .tbl--cost tbody {
+    display: table-row-group;
+  }
+  .tbl--cost tr {
+    display: table-row;
+  }
+  .tbl--cost tbody tr + tr {
+    border-top: 0;
+  }
+  .tbl--cost th,
+  .tbl--cost td,
+  .tbl--cost .num {
+    display: table-cell;
+    width: auto;
+    padding: 0.45rem 0.35rem;
+    vertical-align: top;
+    border-top: 1px solid var(--rule);
+  }
+  .tbl--cost thead th {
+    font-size: 0.75rem;
+    border-top: 0;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .tbl--cost th:first-child {
+    padding-left: 0;
+  }
+  .tbl--cost th:last-child,
+  .tbl--cost td:last-child {
+    padding-right: 0;
+  }
+  .tbl--cost .num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .tbl--cost tbody th {
+    padding-bottom: 0.45rem;
+    font-size: inherit;
+  }
+  .tbl--cost td[data-label]::before {
+    content: none;
+  }
+  /* Above the general rules for stacked tables, which win otherwise. */
+  .tbl.tbl--cost tbody tr > * {
+    border-top: 1px solid var(--rule);
+  }
+  .tbl.tbl--cost thead tr > * {
+    border-top: 0;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .tbl--cost .cost__from,
+  .tbl--cost .cost__to {
+    display: block;
+  }
+  .tbl--cost .cost__to {
+    color: var(--text-muted);
+  }
+  .tbl--cost td:last-child {
+    color: var(--text);
+  }
+}
+
+/* The narrowest phones: a little less type and air, so it still fits. */
+@media (max-width: 380px) {
+  .tbl.tbl--cost {
+    font-size: 0.75rem;
+  }
+  .tbl.tbl--cost th,
+  .tbl.tbl--cost td {
+    padding-left: 0.22rem;
+    padding-right: 0.22rem;
+  }
+  .tbl.tbl--cost thead th {
+    font-size: 0.6875rem;
+  }
+}
+
 /* ─── Controls inside figures ───
    Square, as every box of the page: a choice is a button with a square
    mark, and a range is a flat track with a square thumb. */

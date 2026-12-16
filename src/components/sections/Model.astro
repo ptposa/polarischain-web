@@ -579,7 +579,7 @@ const exEdges = [
   </Figure>
 
   <div class="tbl-wrap tbl-wrap--measure">
-    <table class="tbl">
+    <table class="tbl tbl--cost">
       <caption><b>Table 5.</b> Cost of the edges for receiver B, in octet-equivalents.</caption>
       <thead>
         <tr>
@@ -595,7 +595,7 @@ const exEdges = [
           exEdges.map(([e, who, b, c, w]) => (
             <tr>
               <th scope="row" class="m" set:html={e} />
-              <td data-label="Issuer → subject">{who}</td>
+              <td data-label="Issuer → subject"><span class="cost__from">{who.split(' → ')[0]}</span> <span class="cost__to">→ {who.split(' → ')[1]}</span></td>
               <td class="num pad" data-label="b(e)">{b}</td>
               <td class="num pad" data-label="c_dist">{c}</td>
               <td class="num" data-label="w_B">{w}</td>
