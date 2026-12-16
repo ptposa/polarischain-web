@@ -7,14 +7,14 @@
   <desc id="pl-d">An asynchronous governance plane ingests material, compiles the graph and analyses policy. A frontier separates it from the execution plane, which sits on the critical path of the handshake: the PEP in the TLS endpoint, the selector and validator in the same process, and the compiled graph and policy resident in memory. Evidence of each decision feeds governance back.</desc>
 
   <defs>
-    <marker id="pl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path class="arrow" d="M0 0 L10 5 L0 10 z" />
+    <marker id="pl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path class="arrow" d="M0 1 L10 5 L0 9 z" />
     </marker>
-    <marker id="pl-ard" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path class="arrow-deny" d="M0 0 L10 5 L0 10 z" />
+    <marker id="pl-ard" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path class="arrow-deny" d="M0 1 L10 5 L0 9 z" />
     </marker>
-    <marker id="pl-ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path class="arrow-accent" d="M0 0 L10 5 L0 10 z" />
+    <marker id="pl-ara" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path class="arrow-accent" d="M0 1 L10 5 L0 9 z" />
     </marker>
   </defs>
 
@@ -26,26 +26,26 @@
   <rect class="box-plain" x="175" y="36" width="560" height="110" />
   <text x="189" y="54" class="t-label">Governance plane &middot; asynchronous</text>
 
-  <rect class="box" x="189" y="64" width="166" height="72" />
-  <text x="200" y="83" class="t-strong">Ingestion</text>
-  <text x="200" y="100" class="t-tiny">CA-to-CA certificates, status</text>
-  <text x="200" y="113" class="t-tiny">Trust lists: candidates for V, TP</text>
-  <text x="200" y="126" class="t-tiny">Local acceptance, no edges</text>
+  <rect class="box" x="189" y="64" width="156" height="72" />
+  <text x="199" y="83" class="t-strong">Ingestion</text>
+  <text x="199" y="100" class="t-tiny">CA-to-CA certificates, status</text>
+  <text x="199" y="113" class="t-tiny">Trust lists: candidates for V, TP</text>
+  <text x="199" y="126" class="t-tiny">Local acceptance, no edges</text>
 
-  <rect class="box" x="367" y="64" width="176" height="72" />
-  <text x="378" y="83" class="t-strong">Graph compilation</text>
-  <text x="378" y="100" class="t-tiny">X.509 &#8594; w(e), &#934;(e)</text>
-  <text x="378" y="113" class="t-mono" style="font-size:10px">G|t = (V, E|t, src, dst, w, &#934;)</text>
-  <text x="378" y="126" class="t-tiny">compiled and versioned</text>
+  <rect class="box" x="361" y="64" width="200" height="72" />
+  <text x="371" y="83" class="t-strong">Graph compilation</text>
+  <text x="371" y="100" class="t-tiny">X.509 &#8594; w(e), &#934;(e)</text>
+  <text x="371" y="113" class="t-mono" style="font-size:10px">G|t = (V, E|t, src, dst, w, &#934;)</text>
+  <text x="371" y="126" class="t-tiny">compiled and versioned</text>
 
-  <rect class="box-govern" x="555" y="64" width="166" height="72" />
-  <text x="566" y="83" class="t-strong">Administration</text>
-  <text x="566" y="100" class="t-tiny">Local policy &#960;<tspan dy="2" font-size="7.5">B</tspan></text>
-  <text x="566" y="113" class="t-tiny">What-if analysis of a</text>
-  <text x="566" y="126" class="t-tiny">cross-certificate (Govern)</text>
+  <rect class="box-govern" x="577" y="64" width="144" height="72" />
+  <text x="587" y="83" class="t-strong">Administration</text>
+  <text x="587" y="100" class="t-tiny">Local policy &#960;<tspan dy="2" font-size="7.5">B</tspan></text>
+  <text x="587" y="113" class="t-tiny">What-if analysis of a</text>
+  <text x="587" y="126" class="t-tiny">cross-certificate (Govern)</text>
 
-  <path class="edge-dash" d="M355 100 H363" marker-end="url(#pl-ar)" />
-  <path class="edge-dash" d="M555 100 H547" marker-end="url(#pl-ar)" />
+  <path class="edge-dash" d="M345 100 H358" marker-end="url(#pl-ar)" />
+  <path class="edge-dash" d="M577 100 H564" marker-end="url(#pl-ar)" />
 
   <!-- frontier -->
   <rect class="band" x="175" y="154" width="560" height="32" />
@@ -118,11 +118,11 @@
 <svg class="svg-fig fig-narrow" viewBox="0 0 360 612" role="img" aria-labelledby="pln-t">
   <title id="pln-t">Two planes in the receiving domain</title>
   <defs>
-    <marker id="pln-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path class="arrow" d="M0 0 L10 5 L0 10 z" />
+    <marker id="pln-ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path class="arrow" d="M0 1 L10 5 L0 9 z" />
     </marker>
-    <marker id="pln-ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path class="arrow-path" d="M0 0 L10 5 L0 10 z" />
+    <marker id="pln-ara" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path class="arrow-path" d="M0 1 L10 5 L0 9 z" />
     </marker>
   </defs>
 
@@ -150,7 +150,7 @@
   <text x="36" y="228" class="t-strong">Selector and validator (PDP)</text>
   <text x="36" y="244" class="t-tiny">in process, no network, no disk</text>
 
-  <rect class="box-strong" x="24" y="258" width="312" height="26" />
+  <rect class="box-strong" x="24" y="258" width="300" height="26" />
   <text x="36" y="275" class="t-small">Local G|t and π<tspan dy="2" font-size="8.5">B</tspan><tspan dy="-2">, in memory</tspan></text>
 
   <rect class="box" x="24" y="292" width="150" height="38" />
@@ -177,7 +177,7 @@
   <text x="36" y="515" class="t-strong">Administration</text>
   <text x="36" y="529" class="t-tiny">local policy π<tspan dy="2" font-size="7.5">B</tspan><tspan dy="-2">, what-if analysis (Govern)</tspan></text>
 
-  <path class="edge-dash" d="M324 476 H342 V271 H339" marker-end="url(#pln-ar)" />
+  <path class="edge-dash" d="M324 476 H342 V271 H327" marker-end="url(#pln-ar)" />
   <text x="344" y="420" class="t-tiny" transform="rotate(-90 344 420)" text-anchor="middle">load</text>
 
   <rect class="box-audit" x="12" y="552" width="336" height="46" />

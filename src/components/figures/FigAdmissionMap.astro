@@ -108,22 +108,24 @@ const check = (x: number, y: number) => `M${x - 5} ${y} L${x - 1.5} ${y + 3.5} L
             viewBox="0 0 10 10"
             refX="9"
             refY="5"
-            markerWidth="6"
-            markerHeight="6"
+            markerUnits="userSpaceOnUse"
+            markerWidth="5.5"
+            markerHeight="5.5"
             orient="auto"
           >
-            <path class="arrow-path" d="M0 0 L10 5 L0 10 z" />
+            <path class="arrow-path" d="M0 1 L10 5 L0 9 z" />
           </marker>
           <marker
             id={`am-arm-${L.cls}`}
             viewBox="0 0 10 10"
             refX="9"
             refY="5"
-            markerWidth="6"
-            markerHeight="6"
+            markerUnits="userSpaceOnUse"
+            markerWidth="5.5"
+            markerHeight="5.5"
             orient="auto"
           >
-            <path class="arrow" d="M0 0 L10 5 L0 10 z" />
+            <path class="arrow" d="M0 1 L10 5 L0 9 z" />
           </marker>
         </defs>
 

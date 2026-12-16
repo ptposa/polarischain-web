@@ -18,8 +18,8 @@ const sub = (s: string) =>
   <desc id="cl-d">Domains publish signed material into a single append-only log organised as a Merkle tree, as in Certificate Transparency. The operator orders entries and signs checkpoints. Each domain’s compiler reads a snapshot up to a checkpoint, verifies it and compiles its own graph. Witnesses co-sign checkpoints and monitors check inclusion and consistency.</desc>
 
   <defs>
-    <marker id="cl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path class="arrow" d="M0 0 L10 5 L0 10 z" />
+    <marker id="cl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path class="arrow" d="M0 1 L10 5 L0 9 z" />
     </marker>
   </defs>
 
@@ -38,7 +38,7 @@ const sub = (s: string) =>
   <text x="22" y="232" class="t-small">orders them, signs checkpoints</text>
   <text x="22" y="256" class="t-tiny t-deny">can omit, cannot forge</text>
 
-  <path class="edge" d="M196 88 H222" marker-end="url(#cl-ar)" />
+  <path class="edge" d="M196 88 H219" marker-end="url(#cl-ar)" />
   <path class="edge-dash" d="M196 224 H222" />
 
   <!-- log -->
@@ -106,8 +106,8 @@ const sub = (s: string) =>
 <svg class="svg-fig fig-narrow" viewBox="0 0 360 624" role="img" aria-labelledby="cln-t">
   <title id="cln-t">The federation’s common log</title>
   <defs>
-    <marker id="cln-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path class="arrow" d="M0 0 L10 5 L0 10 z" />
+    <marker id="cln-ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path class="arrow" d="M0 1 L10 5 L0 9 z" />
     </marker>
   </defs>
 

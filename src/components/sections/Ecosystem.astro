@@ -1,0 +1,34 @@
+---
+import Chapter from '../Chapter.astro';
+import Figure from '../Figure.astro';
+import FigEcosystem from '../figures/FigEcosystem.astro';
+---
+
+<Chapter id="ecosystem" num="11" kicker="The ecosystem" title="Who publishes, who verifies and who decides">
+  <div class="prose">
+    <p>
+      The previous sections describe the pieces one by one, and Figure 14 puts them together, as Annex III of
+      the thesis does. It is told from receiver B and the client of A of the use case, but every domain plays
+      both roles, because every domain publishes and every domain receives.
+    </p>
+    <p>
+      Three things in it must not be confused. The <strong>certification relations</strong> are the
+      certificates the domains have already issued, cross-certificates included, and they exist without
+      PolarisChain. The <strong>common log</strong> carries what each domain publishes and lets every reader
+      check that nothing has been altered, without giving it any meaning. The <strong>sources and anchors of a
+      receiver</strong> are what it draws from that material (vertices, edges and status), together with what
+      belongs to it alone, its anchors and its policy.
+      <span class="sn"
+        ><b>Govern acts twice</b> Before a domain signs a cross-certificate, and before it activates a version
+        that admits certificates through edges it did not issue. After the decision it only receives the evidence
+        of Audit.</span
+      >
+    </p>
+  </div>
+
+  <p class="key">The material is common to every domain; the anchors, the policy and the decision belong to each receiver.</p>
+
+  <Figure num={14} class="figure--large" caption="Who publishes, who verifies and who decides, step by step. Annex III of the thesis brought up to date; the support for Merkle Tree Certificates, optional for every domain, appears with the switch. The common log is specified; its implementation is ongoing work.">
+    <FigEcosystem />
+  </Figure>
+</Chapter>
