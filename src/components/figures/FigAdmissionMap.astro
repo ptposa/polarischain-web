@@ -46,7 +46,7 @@ const conds = [
     sym: `P ⊨${sub('d,c')} Φ`,
     head: 'the constraints hold',
     legend: 'P ⊨<sub>d,c</sub> Φ',
-    text: 'From the initial state s<sub>0</sub>, each certificate moves the state with δ without falling to ⊥, and fin<sub>t</sub> closes the path with the presented certificate c<sub>A</sub>.',
+    text: 'From the initial state s<sub>0</sub>, each certificate moves the state with δ without falling to ⊥, and fin<sub>d,t</sub> closes the path with the presented certificate c<sub>A</sub>.',
   },
   {
     sym: `status${sub('t')}(P, i)`,
@@ -295,9 +295,9 @@ const check = (x: number, y: number) => `M${x - 5} ${y} L${x - 1.5} ${y + 3.5} L
           y={L.xy[3] + 4}
           text-anchor="middle"
           class="am-cell"
-          set:html={`fin${sub('t')}`}
+          set:html={`fin${sub('d,t')}`}
         />
-        <path class="am-ok" d={check(L.cols[3] + 14, L.xy[3])} />
+        <path class="am-ok" d={check(L.cols[3] + 17, L.xy[3])} />
 
         {/* 5 · status: every certificate, the presented one possibly exempt. */}
         {[0, 1, 2, 3].map((i) => (

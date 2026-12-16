@@ -35,7 +35,7 @@ const questions = [
     <p>
       RFC 5280 validates a chain in detail, but its first input is literally <em
         >“a prospective certification path”</em
-      >, so it neither searches for a path nor prefers one. RFC 4158 describes how to build paths but is only informational, and SCVP lets a client ask a server for the best path while it <strong
+      >, so it neither searches for a path nor prefers one. RFC 4158 describes how to build paths, and it proposes ordering the alternatives at each branch, discarding what can no longer meet the requirements and even searching for the best route first, but it is only informational and leaves each implementation to decide what best means <a href="#ref-RFC4158">[{citeNum('RFC4158')}]</a>. SCVP lets a client ask a server for the best path while it <strong
         >never defines what makes a path better</strong
       >.
       <span class="sn"

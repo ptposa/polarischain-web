@@ -23,7 +23,7 @@ const eqFloor =
 const eqCost =
   'b(e) = |pk(dst(e))| + |sig(e)| &emsp; w<sub>d</sub>(e) = b(e) + κ<sub>d</sub> · c<sub>dist</sub>(e) <br />W<sub>d</sub>(P) = Σ<sub>e ∈ P</sub> w<sub>d</sub>(e)';
 const eqState =
-  'S = ℕ<sub>∞</sub> × 𝒯 × 𝒯 × 𝒢<sub>pol</sub> × ℕ<sub>∞</sub><sup>3</sup> × 2<sup>OID</sup><br />δ : S × E → S ∪ {⊥} &emsp; fin<sub>t</sub> : V × S × 𝒳 → 𝒪 ∪ {⊥}';
+  'S = ℕ<sub>∞</sub> × 𝒯 × 𝒯 × 𝒢<sub>pol</sub> × ℕ<sub>∞</sub><sup>3</sup> × 2<sup>OID</sup><br />δ : S × E → S ∪ {⊥} &emsp; fin<sub>d,t</sub> : V × S × 𝒳 → 𝒪 ∪ {⊥}';
 const eqAdm =
   'P<sub>adm</sub>(d, c, t, τ) = { P ∈ Paths<sub>d,τ</sub>(t) ∩ 𝒰<sub>d</sub> :<br />fresh<sub>d</sub>(M, t) ∧ ℓ(pk(c)) ⪰ τ ∧ P ⊨<sub>d,c</sub> Φ ∧ ∀i ∈ {1, …, h+1} : status<sub>t</sub>(P, i) }';
 const eqStatus =
@@ -137,7 +137,7 @@ const where7 = [
   ['2<sup>OID</sup>', 'The initial set of policies the receiver accepts, any subset of the policy identifiers.'],
   ['δ', 'The transition: from a state and an edge, the next state, or ⊥ if the edge breaks a constraint.'],
   ['⊥', 'The failure state, which is never left.'],
-  ['fin<sub>t</sub>', 'The closing step at <i>t</i>: from the last key, the state reached and the presented certificate, the output of the validation, or ⊥.'],
+  ['fin<sub>d,t</sub>', 'The closing step at <i>t</i>, with the policy of receiver <i>d</i>: from the last key, the state reached and the presented certificate, the output of the validation, or ⊥.'],
   ['𝒳, 𝒪', 'The presented certificates and the outputs of the closing step, the valid policies restricted by the user, as RFC 9618 fixes.'],
 ];
 const where8 = [
@@ -152,7 +152,7 @@ const where8 = [
 ];
 const where9 = [
   ['x<sub>i</sub>', 'The <i>i</i>-th certificate of the chain (x<sub>1</sub>, …, x<sub>h+1</sub>), the certificates of the path followed by the presented one. It is issued by the key v<sub>i−1</sub>.'],
-  ['exempt(x<sub>i</sub>)', 'Holds only for a presented certificate that carries <code class="x509">noRevAvail</code>.'],
+  ['exempt(x<sub>i</sub>)', 'Holds only for a presented certificate that carries <code class="x509">noRevAvail</code> and complies with RFC 9608, which forbids accompanying it with CRL distribution points or an OCSP responder and makes a certificate that does so invalid.'],
   ['i = 1', 'The first certificate, whose issuer is the anchor: the anchor entry grants it the right to sign lists.'],
   ['crl(e<sub>i−1</sub>)', 'The permission of the certificate through which the path reaches the issuing key: its <code class="x509">keyUsage</code> carries <code class="x509">cRLSign</code>, as RFC 10007 demands.'],
   ['rev<sub>d</sub>(x<sub>i</sub>, t)', 'The revocation state for the receiver, from the list signed by the key that issued x<sub>i</sub>.'],
@@ -275,7 +275,7 @@ const exEdges = [
 
   <div class="prose">
     <p>
-      The value is <code>revoked</code> if the applicable evidence revokes the certificate or any evidence did so irrevocably, <code>good</code> if the applicable evidence covers <span class="m">t</span> and holds it good, and <code>unknown</code> otherwise. In this work the evidence with authority is the revocation list signed by the same key that issued the certificate, and the applicable one is the most recent issued no later than <span class="m">t</span> and no older than the receiver accepts.
+      The value is <code>revoked</code> if the applicable evidence revokes the certificate or any evidence did so irrevocably, <code>good</code> if the applicable evidence covers <span class="m">t</span> and holds it good, and <code>unknown</code> otherwise. In this work the evidence with authority is the revocation list signed by the same key that issued the certificate, and the applicable one is the most recent issued no later than <span class="m">t</span> and no older than the receiver accepts. Delta lists and partial lists, which narrow their scope with <code class="x509">issuingDistributionPoint</code>, are outside the profile, because a certificate missing from a partial list is not thereby still in force.
     </p>
   </div>
 
@@ -343,7 +343,7 @@ const exEdges = [
       algorithm, namely the public key it carries and the signature that closes it, while the second,{' '}
       <span class="m">c<sub>dist</sub>(e)</span>, is 1 when the two keys belong to different administrative domains. The
       price <span class="m">κ<sub>d</sub></span> says how many octets crossing one boundary is worth to the receiver, so
-      the cost of a path is measured in octet-equivalents and computed in exact arithmetic.
+      the cost of a path is measured in octet-equivalents and computed in exact arithmetic. The two extremes can be expressed too, <span class="m">κ<sub>d</sub></span> = 0 for a receiver that cares only about octets and <span class="m">κ<sub>d</sub></span> = ∞ for one that puts boundaries first, a value that is not a number to add but a way of ordering paths, first by the boundaries they cross and then by their octets.
       <span class="sn"
         ><b>One parameter is enough</b> Selection does not change if every cost is multiplied by
         the same positive constant, so two weights and a scale choose exactly what <span class="m">κ<sub>d</sub></span>{' '}
@@ -460,7 +460,7 @@ const exEdges = [
 
   <div class="prose">
     <p>
-      The transition <span class="m">δ</span> reads from each edge its constraints, the names it presents and its self-issued mark, and returns the next state or the failure state <span class="m">⊥</span>, which is never left. The closing step <span class="m">fin<sub>t</sub></span> processes the presented certificate as the last one and returns the valid policies restricted by the user, the output RFC 9618 fixes. A path satisfies <span class="m">Φ</span> for <span class="m">c</span> when it never falls to <span class="m">⊥</span> and the closing step accepts it.
+      The transition <span class="m">δ</span> reads from each edge its constraints, the names it presents and its self-issued mark, and returns the next state or the failure state <span class="m">⊥</span>, which is never left. The closing step <span class="m">fin<sub>d,t</sub></span> processes the presented certificate as the last one, checking with the policy of <span class="m">d</span> that the last node signs it, its validity, its names against the subtrees, its purposes, its signature algorithm and the profile of its key, and returns the valid policies restricted by the user, the output RFC 9618 fixes. A path satisfies <span class="m">Φ</span> for <span class="m">c</span> when it never falls to <span class="m">⊥</span> and the closing step accepts it.
       <span class="sn"
         ><b>The only adaptation</b> RFC 5280 starts its counters with the length of a path that the search does not yet know, whereas the model starts them at <span class="m">∞</span> and reaches the same decisions, because a path of <span class="m">n</span> certificates applies at most <span class="m">n</span> decrements and the algorithm only asks whether a counter is zero.</span
       >
@@ -508,7 +508,7 @@ const exEdges = [
 
   <div class="prose">
     <p>
-      The state of each certificate is resolved by induction along the path, in which the anchor credits the first certificate with its list, the key that this one certifies credits the second, and the issuing CA finally credits the presented certificate, so the definition ends without recursion. A list only counts if its key may sign it for whoever reaches it along <span class="m">P</span>, a permission that for the keys of the path is <span class="m">crl(e<sub>i−1</sub>)</span>, because RFC 10007 has required since June 2026 that the certificate of a list signer carry <code class="x509">cRLSign</code>, and that for the anchor is granted by the anchor entry. The value of <span class="m">rev<sub>d</sub></span> is the same along any path and the permission is not, so two cross-certificates to the same key can give paths with different states.
+      The state of each certificate is resolved by induction along the path, in which the anchor credits the first certificate with its list, the key that this one certifies credits the second, and the issuing CA finally credits the presented certificate, so the definition ends without recursion. A list only counts if its key may sign it for whoever reaches it along <span class="m">P</span>, a permission that for the keys of the path is <span class="m">crl(e<sub>i−1</sub>)</span>, because RFC 10007 has required since June 2026 that the certificate of a list signer carry <code class="x509">cRLSign</code>, and that for the anchor is granted by the anchor entry. The value of <span class="m">rev<sub>d</sub></span> is the same along any path and the permission is not, so two cross-certificates to the same key can give paths with different states. The key that signs each list is a node of the path itself, which already meets the floor and the exclusions, so it only remains to demand that the algorithm the list is signed with be in <span class="m">A<sub>d</sub><sup>sig</sup></span>. A list that fails it is not skipped in favour of the previous one but leaves the state <code>unknown</code>, because the previous one may have been superseded by a revocation the receiver cannot read.
       <span class="sn"
         ><b>Two profiles of evidence</b> The standards admit two further signers, an OCSP responder delegated by the issuing key and another key of the same CA after a rotation. Both need an auxiliary path to the same anchor and their dependencies can close in a cycle, so this work leaves them as an extended profile, declared and not proved, and states its results for the direct profile, which is also the one of the laboratory.</span
       >
