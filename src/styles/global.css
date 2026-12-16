@@ -92,7 +92,9 @@
      hybrid yellow, post-quantum green. */
   --classical: var(--ieee-red-50);
   --hybrid: #efcd6a;
-  --pq: var(--ieee-green-50);
+  /* Post-quantum in violet, the purple the site used before; green stays
+     for what is admitted. */
+  --pq: #b8a3c9;
   --govern: var(--ieee-purple-50);
   --discover: var(--ieee-cyan-50);
   --audit: var(--brass-soft);
