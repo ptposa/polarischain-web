@@ -80,8 +80,9 @@ const layouts = [
     leafH: 40,
     key0: 64,
     step: 66,
-    cols: [154, 203, 252, 301, 350],
-    colW: 48,
+    // Column 4 carries fin_d,t and its mark, so it gets the widest gap.
+    cols: [150, 195, 240, 295, 352],
+    colW: 44,
     wide: false,
   },
 ].map((L) => {
@@ -291,7 +292,7 @@ const check = (x: number, y: number) => `M${x - 5} ${y} L${x - 1.5} ${y + 3.5} L
           </>
         ))}
         <text
-          x={L.cols[3] - 7}
+          x={L.cols[3] - (L.wide ? 7 : 9)}
           y={L.xy[3] + 4}
           text-anchor="middle"
           class="am-cell"
@@ -413,7 +414,7 @@ const check = (x: number, y: number) => `M${x - 5} ${y} L${x - 1.5} ${y + 3.5} L
     fill: var(--fig-muted);
   }
   .am-svg .am-dns--n {
-    font-size: 9px;
+    font-size: 8px;
   }
 
   .am-svg .am-ok {
