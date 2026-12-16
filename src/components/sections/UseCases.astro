@@ -1,7 +1,5 @@
 ---
 import Chapter from '../Chapter.astro';
-import Figure from '../Figure.astro';
-import FigUseCase from '../figures/FigUseCase.astro';
 
 const cases = [
   {
@@ -30,14 +28,10 @@ const cases = [
       intermediate of A. <strong>Inside the handshake, B has to decide whether an admissible path
       exists under its policy, and which one is best.</strong>
       <span class="sn"
-        ><b>The candidate path</b> In this scenario it is Root B → Intermediate B → Intermediate A → Issuing A. B starts with a traditional floor, so that it admits the clients of A; raising it is the migration variant.</span
+        ><b>The candidate path</b> In this scenario it is Root B → Intermediate B → Intermediate A → Issuing A. B starts with a traditional floor, so that it admits the clients of A; Figure 12, in section 7.3, follows the case as B raises it.</span
       >
     </p>
   </div>
-
-  <Figure num={15} class="figure--text" caption="The use case of the thesis. Its variants (a key rotation, a revocation, a higher floor) are all told on this same scenario.">
-    <FigUseCase />
-  </Figure>
 
   <div class="cases grid-3">
     {

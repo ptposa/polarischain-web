@@ -110,8 +110,8 @@ export const cited: string[] = [
   "RFC10007",
   "CCN-STIC-807",
   "Gabow1976",
-  "RFC6962",
   "RFC9810",
+  "RFC6962",
 ];
 
 /** The number of a cited work, starting at 1. */

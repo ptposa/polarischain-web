@@ -1,0 +1,187 @@
+---
+import { citeNum } from '../../data/references';
+import Chapter from '../Chapter.astro';
+import Figure from '../Figure.astro';
+import Where from '../Where.astro';
+import FigMigration from '../figures/FigMigration.astro';
+import FigTransition from '../figures/FigTransition.astro';
+
+// Section 3.7 of the thesis: the post-quantum transition, with the extension
+// for Merkle Tree Certificates of 3.7.3, which is described and not proved.
+const t = (s: string) => `<span class="eqt">${s}</span>`;
+const okCases = [
+  [`pk(src(e)) ${t('verifies the signature')}`, `${t('if')} proof(e) = <code>signature</code>`],
+  [`${t('the proof reaches a subtree cosigned as')} C<sub>d</sub> ${t('demands')}`, `${t('if')} proof(e) = <code>standalone</code>`],
+  [`${t('the proof reaches a landmark of')} C<sub>d</sub>`, `${t('if')} proof(e) = <code>landmark_relative</code>`],
+];
+const eqOk = `<span class="eqf"><span>ok<sub>d</sub>(e) ⟺</span><span class="eqc">${okCases.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}</span></span>`;
+
+const where12 = [
+  ['proof(e)', 'The type of proof of the form in which the certificate is presented. The draft allows several proofs for the same <code class="x509">tbsCertificate</code>, so the type belongs to each presentation and not to the edge, whose identity id(e) does not change.'],
+  ['ok<sub>d</sub>(e)', 'The candidate edge stays in the subgraph of receiver <i>d</i>.'],
+  ['C<sub>d</sub>', 'The MTC configuration of the receiver, as section 7.1 of the draft describes it: the cosigners it accepts and how many cosignatures it demands, the subtrees it trusts in advance (the landmarks) and the serial number ranges it holds revoked. It would be a new component of the policy.'],
+];
+---
+
+<Chapter id="transition" num="7" kicker="The post-quantum transition" title="The transition, step by step">
+  <div class="prose">
+    <p>
+      Section 2 showed three authorities that answer the same question, which certificate to accept, with floors that no single chain meets (Table 1). In a federation each domain answers to its own authority and migrates at its own pace, so traditional, hybrid and post-quantum domains will coexist for years. The model takes this as given, because the floor <span class="m">τ<sub>d</sub></span> belongs to the policy of each receiver and nothing in the common graph depends on it.
+      <span class="sn sn--key"
+        ><b>Key idea</b> A domain never accepts a route through a certification authority below its cryptographic floor, anchor included, whether the other domains migrate at the same time or not.</span
+      >
+    </p>
+    <p class="small muted">
+      Using ML-DSA certificates does not make the channel post-quantum, since the thesis acts on the
+      certificates and on the path decision while the key exchange and the handshake signatures of the
+      channel are separate layers.
+    </p>
+  </div>
+
+  <h3 class="sub"><span>7.1</span> A mixed path is read key by key</h3>
+  <div class="prose">
+    <p>
+      Because <strong>one key is one node</strong> and each key carries its level, a mixed path is read on the graph key by key, with no extra mechanism. A composite certificate <a href="#ref-RFC10073">[{citeNum('RFC10073')}]</a> joins a traditional algorithm and a post-quantum one in a single key and a single signature, and the model represents it as one node of stage <code>hybrid</code>, with the category of its ML-DSA component and the sizes of its two parts added together. When a CA rotates its key, the new key is a new node, whether or not the algorithm changes, and the old one still verifies what it signed.
+    </p>
+  </div>
+
+  <h3 class="sub"><span>7.2</span> A CA that changes its key</h3>
+  <div class="prose">
+    <p>
+      A CA that changes algorithm holds two keys. For a CA that end entities trust directly, such as a root, RFC 9810 describes two optional link certificates, new with old and old with new <a href="#ref-RFC9810">[{citeNum('RFC9810')}]</a>. A subordinate CA does not need them, because its superior certifies the new key, but it may issue them all the same as self-issued certificates, which RFC 5280 provides for changes of policy or operation <a href="#ref-RFC5280">[{citeNum('RFC5280')}]</a>. Each is an edge with its own cost, and the two directions do not cost
+      the same, because the return certificate carries the ML-DSA signature, which is the larger
+      part.
+    </p>
+  </div>
+
+  <Figure num={11} class="figure--text figure--compact" caption="A subordinate CA that migrates from ECDSA P-384 to ML-DSA-65. Entering the post-quantum key takes 2,056 octets and going back 3,406. Both edges touch the traditional key.">
+    <FigMigration />
+  </Figure>
+
+  <div class="prose">
+    <p>
+      Under a strict floor, then, a link certificate signed with the traditional key does not lead
+      to the new one. The certificates that the migrating CA signs become admissible again only when a CA that
+      meets the floor certifies its post-quantum key directly, and Govern can announce that before
+      the receiver raises the floor.
+    </p>
+  </div>
+
+  <h3 class="sub" id="raising-the-floor"><span>7.3</span> Raising the floor on a date</h3>
+  <div class="prose">
+    <p>
+      The floor is the way a receiver governs its own migration without reissuing a single certificate. In the use case B admits the client of A while <span class="m">τ<sub>B</sub></span> = (<code>traditional</code>, 0), and if it raises its floor to (<code>hybrid</code>, 0), Intermediate A falls below it, the route leaves its search space and the client is denied for that reason. The relation with A stays intact, so admission returns without touching the policy as soon as a complete route meets the new floor. Figure 12 follows the three steps.
+    </p>
+  </div>
+
+  <Figure num={12} class="figure--text" caption="The use case of the thesis through the transition. Choose a step: the floor of B rises on a date, the traditional keys of A fall below it, and the route returns through new keys, not through the link certificate.">
+    <FigTransition />
+  </Figure>
+
+  <div class="prose">
+    <p>
+      The floor also binds the receiver’s own branch, anchor included. In the worked example of section 6.6 no admissible route would remain with <span class="m">τ<sub>B</sub></span> = (<code>post_quantum</code>, 0), because every route starts at Root B and Intermediate B, which are hybrid. A receiver cannot demand of the others a level that its own branch does not have, and the model shows it before the policy is activated, which is a case of Govern.
+      <span class="sn"
+        ><b>A list of floors</b> With <span class="m">τ<sub>B</sub></span> = ⟨(<code>post_quantum</code>, 0),
+        (<code>hybrid</code>, 0)⟩ the receiver asks for the strongest without running out of
+        routes, and Audit records under which floor each path was admitted.</span
+      >
+    </p>
+    <p>
+      Raising a floor is not hypothetical, and some rises already have a published date. In the Spanish National Security Framework the legacy mechanisms, every classical signature among them, remain valid until 31 December 2033 unless another deadline is given, while the systems of the high category may use legacy asymmetric mechanisms only until 31 December 2027 <a href="#ref-CCN-STIC-807">[{citeNum('CCN-STIC-807')}]</a>. For a domain of that category this is a change of policy with a known date, and Govern can compute before it arrives which certificates of the federation would stop being admitted.
+    </p>
+    <p>
+      The Spanish roadmap also asks, as part of the inventory, for a map that groups cryptographic assets by their shared dependencies, with the assets that depend on the same PKI as one of its examples, and among the forms of agility it lists the orderly retirement of obsolete cryptography <a href="#ref-CCN-Roadmap">[{citeNum('CCN-Roadmap')}]</a>. In a federation that map is the certification graph, and the question of what stops working when an authority is retired or a floor is raised is the one Govern answers before the change is applied. The model does not claim to comply with the roadmap, but it answers one of the questions the roadmap asks.
+    </p>
+  </div>
+
+  <p class="key">
+    A receiver governs its own migration simply by raising <span class="math">τ<sub>d</sub></span>, and it does so without reissuing a single certificate.
+  </p>
+
+  <h3 class="sub" id="mtc"><span>7.4</span> One graph, two ways of proving an edge</h3>
+  <div class="prose">
+    <p>
+      In a Merkle Tree Certificate (MTC) the signature of the CA is replaced by a proof of inclusion in an issuance log that the CA itself operates <a href="#ref-MTC">[{citeNum('MTC')}]</a>. It is the way the web PKI is lightening post-quantum authentication, and the post-quantum root store of Chrome admits only these authorities (Table 1), while federated PKIs go on with signed X.509. In a federation one domain may adopt them while another keeps signed certificates. The thesis does not implement them, but the model has to represent both cases, and this subsection describes, without proving it, the extension that allows it.
+    </p>
+    <p>
+      The key of an MTC CA is a node like any other, with its level and subject to the receiver’s floor. Its certificate is an X.509 CA certificate, but the draft reserves its key for the checkpoints and subtrees of its log and requires it to differ from the key of any CA that signs in the usual way (section 5.4 of the draft), so a domain that already has its PKI does not convert an existing CA but adds a new one. The edges that leave that key are certificates proved by inclusion, and among them there may be a cross-certificate to the CA of another domain, which this work calls, as its own shorthand, a cross-certificate by inclusion. Its governance constraints read exactly as those of a signed edge, because they are part of the log entry and verification only replaces the check of the signature (section 7.2 of the draft).
+    </p>
+    <p>
+      Whether a proof verifies depends on the configuration of each verifier, so the common compilation cannot decide it. The edge enters <span class="m">E</span> as a candidate, and the first condition of section 6.1 becomes a filter of the receiver, like the floor or the exclusions, which keeps the edge in its subgraph only if <span class="m">ok<sub>d</sub>(e)</span> holds:
+    </p>
+  </div>
+
+  <div class="eq eq--long" role="math" aria-label="The receiver keeps a candidate edge if its proof verifies">
+    <span class="eq__body" set:html={eqOk} />
+    <span class="eq__n" id="eq-12">(12)</span>
+  </div>
+  <Where items={where12} label="Components of (12)" />
+
+  <div class="prose">
+    <p>
+      The same candidate edge can therefore be in the subgraph of one receiver and not in that of another. The floor still covers the authenticity of the edge if <span class="m">C<sub>d</sub></span> demands the cosignature of the CA itself, whose key is the node the edge leaves, and the draft recommends it because it is equivalent to the signature of an X.509 certificate (section 7.3). The other cosigners add transparency and not authenticity. In the cost, <span class="m">b(e)</span> adds the key the certificate carries and the proof of the form in which it is presented, which by the estimates of the draft takes 384 octets plus the cosignatures in the standalone form, and 736 with no signature at all in the form relative to a landmark (section 6.5).
+      <span class="sn"
+        ><b>Optional for every domain</b> The extension obliges no domain to adopt MTC. One that does not use them changes nothing, because all its edges are of type <code>signature</code> and the signed X.509 certificate remains the base of the model. The common log stays a transparency log and not an issuance log.</span
+      >
+    </p>
+    <p>
+      Two things remain open. Confinement (section 6.8) is proved over objects signed by keys of the cone, while a landmark or a revoked range comes by configuration and is not in <span class="m">M</span>, so the proposition would only hold with the same <span class="m">C<sub>d</sub></span> and is not proved. Name constraints also need care, because the name of an MTC CA is its identifier and does not fall in the usual namespace of its domain. A cross-certificate that constrains distinguished names (<code class="x509">directoryName</code>) has to list among its permitted subtrees the identifier of every MTC CA it accepts, a consequence this work deduces from section 4.2.1.10 of RFC 5280 and has not yet checked with any validation library.
+    </p>
+  </div>
+</Chapter>
+
+<style>
+  .muted {
+    color: var(--text-soft);
+  }
+
+  /* The three cases of (12), as a brace opened by a rule. */
+  .eq--long .eq__body {
+    font-size: 1.05rem;
+  }
+  /* The left side on its own line, and the three cases under it. */
+  .eq__body :global(.eqf) {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2em;
+  }
+  .eq__body :global(.eqf > span:first-child),
+  .eq__body :global(.eqc > span:nth-child(even)) {
+    white-space: nowrap;
+  }
+  .eq__body :global(.eqc) {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-items: baseline;
+    column-gap: 1.4em;
+    row-gap: 0.1em;
+    margin-left: 0.3em;
+    padding-left: 0.7em;
+    border-left: 1.5px solid currentColor;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .eq__body :global(.eqt) {
+    font-family: var(--font-body);
+    font-size: 0.88em;
+  }
+  .eq__body :global(.eqc > span:nth-child(odd)) {
+    line-height: 1.35;
+    padding: 0.15em 0;
+  }
+  @media (max-width: 640px) {
+    .eq__body :global(.eqf) {
+      align-items: flex-start;
+    }
+    .eq__body :global(.eqc) {
+      grid-template-columns: auto;
+      row-gap: 0;
+    }
+    .eq__body :global(.eqc > span:nth-child(even)) {
+      margin-bottom: 0.4em;
+      padding-left: 1em;
+    }
+  }
+</style>
