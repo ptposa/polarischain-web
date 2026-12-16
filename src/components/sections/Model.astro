@@ -25,7 +25,7 @@ const eqCost =
 const eqState =
   'S = ℕ<sub>∞</sub> × 𝒯 × 𝒯 × 𝒢<sub>pol</sub> × ℕ<sub>∞</sub><sup>3</sup> × 2<sup>OID</sup><br />δ : S × E → S ∪ {⊥} &emsp; fin<sub>t</sub> : V × S × 𝒳 → 𝒪 ∪ {⊥}';
 const eqAdm =
-  'P<sub>adm</sub>(d, c, t, τ) = { P ∈ Paths<sub>d,τ</sub>(t) ∩ 𝒰<sub>d</sub> :<br />fresh<sub>d</sub>(M, t) ∧ P ⊨<sub>d,c</sub> Φ ∧ ∀i ∈ {1, …, h+1} : status<sub>t</sub>(P, i) }';
+  'P<sub>adm</sub>(d, c, t, τ) = { P ∈ Paths<sub>d,τ</sub>(t) ∩ 𝒰<sub>d</sub> :<br />fresh<sub>d</sub>(M, t) ∧ ℓ(pk(c)) ⪰ τ ∧ P ⊨<sub>d,c</sub> Φ ∧ ∀i ∈ {1, …, h+1} : status<sub>t</sub>(P, i) }';
 const eqStatus =
   'status<sub>t</sub>(P, i) ⟺ exempt(x<sub>i</sub>) ∨ ( ( i = 1 ∨ crl(e<sub>i−1</sub>) ) ∧ rev<sub>d</sub>(x<sub>i</sub>, t) = <code>good</code> )';
 const eqSel =
@@ -145,6 +145,7 @@ const where8 = [
   ['Paths<sub>d,τ</sub>(t)', 'The paths that start at a valid anchor entry of <i>d</i> and run over its subgraph under <i>τ</i>, each edge leaving the key the previous one reached.'],
   ['𝒰<sub>d</sub>', 'The search universe: the simple paths, with no key repeated, of at most L<sub>d</sub> CA certificates.'],
   ['fresh<sub>d</sub>(M, t)', 'The snapshot <i>M</i> is recent: its checkpoint is no older than F<sub>d</sub><sup>cp</sup>. It guards the whole query.'],
+  ['ℓ(pk(c)) ⪰ τ', 'The key of the presented certificate also meets the floor, with the levels of Table 4. The floor on the CA keys is already in Paths<sub>d,τ</sub>.'],
   ['P ⊨<sub>d,c</sub> Φ', 'The path satisfies the constraints for <i>c</i>: the state never falls to ⊥ and the closing step accepts it.'],
   ['h', 'The number of CA certificates of the path; the presented certificate is the (h + 1)-th.'],
   ['status<sub>t</sub>(P, i)', 'The <i>i</i>-th certificate of the chain is held good at <i>t</i>, as defined by (9).'],
@@ -300,7 +301,7 @@ const exEdges = [
   <div class="prose">
     <p>
       A cryptographic floor is the least level the receiver demands of each CA on the path, the
-      anchor included, and it is a pair that is compared component by component:
+      anchor included, and of the key of the presented certificate, for the reason section 6.5 gives. It is a pair that is compared component by component:
     </p>
   </div>
 
@@ -436,7 +437,7 @@ const exEdges = [
   </div>
 
   <p class="key">
-    Since the protection of a chain is set by its weakest link, posture is not added into the cost but demanded, as a floor, of every key on the path.
+    Since the protection of a chain is set by its weakest link, posture is not added into the cost but demanded, as a floor, of every key on the path and of the key of the presented certificate.
   </p>
 
   <h3 class="sub" id="model-state"><span>6.4</span> What the validation carries along a path</h3>
@@ -477,13 +478,19 @@ const exEdges = [
       <span class="eq__n" id="eq-8">(8)</span>
     </div>
     <p>
-      of paths that start at a valid anchor entry of <span class="m">d</span>, run over its subgraph inside the search universe, satisfy <span class="m">Φ</span> up to and including <span class="m">c</span>, and have every certificate of their chain <span class="m">(x<sub>1</sub>, …, x<sub>h+1</sub>)</span> held good by its own issuer.
+      of paths that start at a valid anchor entry of <span class="m">d</span>, run over its subgraph inside the search universe, end in a presented certificate whose key meets the floor, satisfy <span class="m">Φ</span> up to and including <span class="m">c</span>, and have every certificate of their chain <span class="m">(x<sub>1</sub>, …, x<sub>h+1</sub>)</span> held good by its own issuer.
     </p>
   </div>
 
   <Where items={where8} label="Components of (8)" />
 
   <div class="prose">
+    <p>
+      Freshness guards the whole query, because without it no path is admissible. The floor on the presented key does not depend on the path either, and it is there because the standard validation does not check it. The algorithm of RFC 5280 checks who signs each certificate but not what kind of key the last one carries, which it only copies to its output (sections 6.1.5 and 6.1.6) <a href="#ref-RFC5280">[{citeNum('RFC5280')}]</a>. Doynov and Shestakov saw it in a test ML-DSA-65 PKI, where a client with an ECDSA P-256 key issued by an ML-DSA-65 intermediate validated without error and authenticated the handshake with a classical signature <a href="#ref-Doynov2026">[{citeNum('Doynov2026')}]</a>. Among what they find missing is a rule with which a CA could limit the key algorithms of what is issued below it, which is not yet even a draft.
+      <span class="sn"
+        ><b>The rule, on the receiver’s side</b> Demanding the floor of the presented key is that rule, set on the receiver’s side. Without it a fully post-quantum path could end in a classical key, and the authentication would be that of this key, which is the one that signs in the handshake.</span
+      >
+    </p>
     <p>
       Each certificate of the chain is held good when it is exempt, or when the key that signs its list may sign it for that path and the list holds it good:
     </p>

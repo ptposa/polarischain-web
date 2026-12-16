@@ -37,6 +37,12 @@ const conds = [
     text: 'The path starts at a valid anchor entry tp of B, and its CA certificates x<sub>1</sub> to x<sub>3</sub> are valid at t, stay in B’s subgraph and repeat no key, with h = 3 ≤ L<sub>d</sub>. The presented certificate is not a CA certificate.',
   },
   {
+    sym: `ℓ(pk(c)) ⪰ τ`,
+    head: 'the presented key too',
+    legend: 'ℓ(pk(c)) ⪰ τ',
+    text: 'The key of the presented certificate c<sub>A</sub> meets the floor as well. The keys of the CAs already meet it, because the path runs over the subgraph of B; this one has to be checked apart, because the validation of RFC 5280 does not restrict it.',
+  },
+  {
     sym: `P ⊨${sub('d,c')} Φ`,
     head: 'the constraints hold',
     legend: 'P ⊨<sub>d,c</sub> Φ',
@@ -56,26 +62,26 @@ const layouts = [
     cls: 'fig-wide',
     vw: 760,
     keyX: 20,
-    keyW: 160,
+    keyW: 150,
     keyH: 36,
     leafH: 42,
     key0: 92,
     step: 80,
-    cols: [262, 392, 522, 652],
-    colW: 130,
+    cols: [237, 351, 465, 579, 693],
+    colW: 114,
     wide: true,
   },
   {
     cls: 'fig-narrow',
     vw: 380,
     keyX: 6,
-    keyW: 126,
+    keyW: 120,
     keyH: 34,
     leafH: 40,
     key0: 64,
     step: 66,
-    cols: [170, 229, 288, 347],
-    colW: 59,
+    cols: [154, 203, 252, 301, 350],
+    colW: 48,
     wide: false,
   },
 ].map((L) => {
@@ -262,9 +268,15 @@ const check = (x: number, y: number) => `M${x - 5} ${y} L${x - 1.5} ${y + 3.5} L
           </text>
         )}
 
-        {/* 3 · Φ: the initial state, δ on each certificate, fin_t to close. */}
+        {/* 3 · the floor on the presented key: only the last row. */}
+        <path class="am-ok" d={check(L.cols[2], L.xy[3])} />
+        {L.wide && (
+          <text x={L.cols[2]} y={L.xy[3] + 17} text-anchor="middle" class="t-tiny" set:html={`the key of c${sub('A')}`} />
+        )}
+
+        {/* 4 · Φ: the initial state, δ on each certificate, fin_t to close. */}
         <text
-          x={L.cols[2]}
+          x={L.cols[3]}
           y={L.ky[0] + 4}
           text-anchor="middle"
           class="am-cell"
@@ -272,47 +284,47 @@ const check = (x: number, y: number) => `M${x - 5} ${y} L${x - 1.5} ${y + 3.5} L
         />
         {[0, 1, 2].map((i) => (
           <>
-            <text x={L.cols[2] - 7} y={L.xy[i] + 4} text-anchor="middle" class="am-cell">
+            <text x={L.cols[3] - 7} y={L.xy[i] + 4} text-anchor="middle" class="am-cell">
               δ
             </text>
-            <path class="am-ok" d={check(L.cols[2] + 9, L.xy[i])} />
+            <path class="am-ok" d={check(L.cols[3] + 9, L.xy[i])} />
           </>
         ))}
         <text
-          x={L.cols[2] - 7}
+          x={L.cols[3] - 7}
           y={L.xy[3] + 4}
           text-anchor="middle"
           class="am-cell"
           set:html={`fin${sub('t')}`}
         />
-        <path class="am-ok" d={check(L.cols[2] + 14, L.xy[3])} />
+        <path class="am-ok" d={check(L.cols[3] + 14, L.xy[3])} />
 
-        {/* 4 · status: every certificate, the presented one possibly exempt. */}
+        {/* 5 · status: every certificate, the presented one possibly exempt. */}
         {[0, 1, 2, 3].map((i) => (
-          <path class="am-ok" d={check(L.cols[3], L.xy[i])} />
+          <path class="am-ok" d={check(L.cols[4], L.xy[i])} />
         ))}
         {L.wide && (
           <>
-            <text x={L.cols[3]} y={L.xy[0] + 17} text-anchor="middle" class="t-tiny">
+            <text x={L.cols[4]} y={L.xy[0] + 17} text-anchor="middle" class="t-tiny">
               list of tp
             </text>
-            <text x={L.cols[3]} y={L.xy[3] + 17} text-anchor="middle" class="t-tiny">
+            <text x={L.cols[4]} y={L.xy[3] + 17} text-anchor="middle" class="t-tiny">
               or exempt
             </text>
           </>
         )}
 
-        {/* All four hold: the selection. */}
+        {/* All five hold: the selection. */}
         <line
           class="edge"
-          x1={(L.cols[0] + L.cols[3]) / 2}
-          x2={(L.cols[0] + L.cols[3]) / 2}
+          x1={(L.cols[0] + L.cols[4]) / 2}
+          x2={(L.cols[0] + L.cols[4]) / 2}
           y1={L.bottom + 4}
           y2={L.selY - 3}
           marker-end={`url(#am-arm-${L.cls})`}
         />
-        <text x={(L.cols[0] + L.cols[3]) / 2 + 10} y={L.bottom + 21} class="t-tiny">
-          {L.wide ? 'all four hold: P is admissible' : 'all four hold'}
+        <text x={(L.cols[0] + L.cols[4]) / 2 + 10} y={L.bottom + 21} class="t-tiny">
+          {L.wide ? 'all five hold: P is admissible' : 'all five hold'}
         </text>
         <rect class="box-accent" x={L.keyX} y={L.selY} width={L.vw - 8 - L.keyX} height={L.selH} />
         {L.wide ? (
@@ -437,7 +449,8 @@ const check = (x: number, y: number) => `M${x - 5} ${y} L${x - 1.5} ${y + 3.5} L
   .am:has([data-c='1']:is(:hover, :focus-visible)) .am-col--1 .am-colbg,
   .am:has([data-c='2']:is(:hover, :focus-visible)) .am-col--2 .am-colbg,
   .am:has([data-c='3']:is(:hover, :focus-visible)) .am-col--3 .am-colbg,
-  .am:has([data-c='4']:is(:hover, :focus-visible)) .am-col--4 .am-colbg {
+  .am:has([data-c='4']:is(:hover, :focus-visible)) .am-col--4 .am-colbg,
+  .am:has([data-c='5']:is(:hover, :focus-visible)) .am-col--5 .am-colbg {
     fill-opacity: 0.08;
   }
 
