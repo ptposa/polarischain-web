@@ -1,4 +1,5 @@
 ---
+import { citeNum } from '../../data/references';
 import Chapter from '../Chapter.astro';
 import Figure from '../Figure.astro';
 import FigMigration from '../figures/FigMigration.astro';
@@ -15,14 +16,13 @@ import FigMigration from '../figures/FigMigration.astro';
       >
     </p>
     <p>
-      A CA that changes algorithm holds two keys, linked by the certificates of RFC 9810: new with
-      old, and old with new. Each is an edge with its own cost, and the two directions do not cost
+      A CA that changes algorithm holds two keys. For a CA that end entities trust directly, such as a root, RFC 9810 describes two optional link certificates, new with old and old with new <a href="#ref-RFC9810">[{citeNum('RFC9810')}]</a>. A subordinate CA does not need them, because its superior certifies the new key, but it may issue them all the same as self-issued certificates, which RFC 5280 provides for changes of policy or operation <a href="#ref-RFC5280">[{citeNum('RFC5280')}]</a>. Each is an edge with its own cost, and the two directions do not cost
       the same, because the return certificate carries the ML-DSA signature, which is the larger
       part.
     </p>
   </div>
 
-  <Figure num={13} class="figure--text" caption="A CA that migrates from ECDSA P-384 to ML-DSA-65. Entering the post-quantum key takes 2,056 octets and going back 3,406. Both edges touch the traditional key.">
+  <Figure num={13} class="figure--text figure--compact" caption="A subordinate CA that migrates from ECDSA P-384 to ML-DSA-65. Entering the post-quantum key takes 2,056 octets and going back 3,406. Both edges touch the traditional key.">
     <FigMigration />
   </Figure>
 

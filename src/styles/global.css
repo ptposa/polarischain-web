@@ -909,6 +909,13 @@ a[href^='#ref-'] {
   font-weight: 500;
 }
 
+/* Figures with little content: the same plate, set narrower, so that they do
+   not spread a few boxes across the page. Every figure reads its width from
+   --figure, so redefining it here is enough. It is the width of figure 8. */
+.figure--compact {
+  --figure: 48rem;
+}
+
 /* Figures dense enough to need more room than the others. */
 .figure--large .figure__frame > svg.fig-wide,
 .figure.figure--large figcaption {

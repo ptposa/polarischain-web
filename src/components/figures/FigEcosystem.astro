@@ -459,7 +459,8 @@
   /* Colour by role, from the palette of the site: IEEE blue for the
      certification material (keys, what is published, the sources of B),
      teal for the common log, and the colours the site already gives to
-     Govern, Discover and Audit. Fills are faint tints of the ground. */
+     Govern, Discover and Audit. No fills: only the coloured border on the
+     ground of the page, which still hides the lines behind a box. */
   .ec-k,
   .ec-mat,
   .ec-log,
@@ -470,32 +471,32 @@
     stroke-width: 1;
   }
   .ec-k {
-    fill: color-mix(in srgb, var(--ieee-blue) 16%, var(--ground));
+    fill: var(--ground);
     stroke: var(--ieee-blue-50);
   }
   .ec-mat {
-    fill: color-mix(in srgb, var(--ieee-blue) 7%, var(--ground));
+    fill: var(--ground);
     stroke: color-mix(in srgb, var(--ieee-blue-50) 70%, transparent);
   }
   .ec-log {
-    fill: color-mix(in srgb, var(--ieee-teal) 10%, var(--ground));
+    fill: var(--ground);
     stroke: var(--ieee-teal);
     stroke-width: 1.2;
   }
   .ec-logi {
-    fill: color-mix(in srgb, var(--ieee-teal) 18%, var(--ground));
+    fill: var(--ground);
     stroke: color-mix(in srgb, var(--ieee-teal) 75%, transparent);
   }
   .ec-b-gov {
-    fill: color-mix(in srgb, var(--ieee-purple) 12%, var(--ground));
+    fill: var(--ground);
     stroke: var(--govern);
   }
   .ec-b-dis {
-    fill: color-mix(in srgb, var(--ieee-cyan) 10%, var(--ground));
+    fill: var(--ground);
     stroke: var(--discover);
   }
   .ec-b-aud {
-    fill: color-mix(in srgb, var(--brass) 11%, var(--ground));
+    fill: var(--ground);
     stroke: var(--audit);
   }
   .ec-rcv {

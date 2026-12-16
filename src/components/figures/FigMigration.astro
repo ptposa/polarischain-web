@@ -2,9 +2,9 @@
 // Figure component: inline SVG styled by the .svg-fig vocabulary in global.css.
 ---
 
-<svg class="svg-fig fig-wide" viewBox="0 0 760 286" role="img" aria-labelledby="mg-t mg-d">
+<svg class="svg-fig fig-wide" viewBox="0 0 760 298" role="img" aria-labelledby="mg-t mg-d">
   <title id="mg-t">Migrating is traversing an edge</title>
-  <desc id="mg-d">A CA that moves from ECDSA P-384 to ML-DSA-65 occupies two nodes. The link certificate new-with-old carries the ML-DSA-65 key under an ECDSA signature and takes 2,056 octets. The link certificate old-with-new carries the ECDSA key under an ML-DSA-65 signature and takes 3,406. Both touch the traditional key, so with a traditional floor both are admissible and with a hybrid floor neither is.</desc>
+  <desc id="mg-d">A CA that moves from ECDSA P-384 to ML-DSA-65 occupies two nodes. The optional link certificate new-with-old carries the ML-DSA-65 key under an ECDSA signature and takes 2,056 octets. The link certificate old-with-new carries the ECDSA key under an ML-DSA-65 signature and takes 3,406. Both touch the traditional key, so with a traditional floor both are admissible and with a hybrid floor neither is.</desc>
 
   <defs>
     <marker id="mg-ara" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
@@ -31,14 +31,15 @@
   <text x="615" y="142" text-anchor="middle" class="t-mono">ML-DSA-65</text>
   <text x="615" y="156" text-anchor="middle" class="t-tiny">new key</text>
 
-  <path class="edge-accent" d="M240 116 C 320 84, 440 84, 516 116" marker-end="url(#mg-ara)" />
-  <path class="edge-accent" d="M520 148 C 440 180, 320 180, 244 148" marker-end="url(#mg-ara)" />
+  <path class="edge-accent" d="M240 120 H516" marker-end="url(#mg-ara)" />
+  <path class="edge-accent" d="M520 142 H244" marker-end="url(#mg-ara)" />
 
   <text x="380" y="200" text-anchor="middle" class="t-mono t-path">old with new</text>
   <text x="380" y="216" text-anchor="middle" class="t-tiny">b(e) = 97 + 3,309 = 3,406 octets &#183; ECDSA P-384 key, ML-DSA-65 signature</text>
 
-  <text x="10" y="256" class="t-tiny">Link certificates as in RFC 9810, section 4.4. They keep the CA name, so they are self-issued and consume no depth budget (RFC 5280, 6.1.4 (h) and (l)).</text>
-  <text x="10" y="274" class="t-tiny">Both edges touch the traditional key: a traditional floor admits both, a hybrid floor admits neither, since the floor binds every key on the path.</text>
+  <text x="10" y="252" class="t-tiny">Link certificates: RFC 9810 (4.4) describes them, optional, for a CA trusted directly, such as a root. A subordinate CA, as here,</text>
+  <text x="10" y="270" class="t-tiny">does not need them, but may issue them as self-issued certificates (RFC 5280, 3.2), which consume no depth budget (6.1.4 (h) and (l)).</text>
+  <text x="10" y="288" class="t-tiny">Both edges touch the traditional key: a traditional floor admits both, a hybrid floor admits neither, since the floor binds every key on the path.</text>
 </svg>
 
 <svg class="svg-fig fig-narrow" viewBox="0 0 360 336" role="img" aria-labelledby="mgn-t">
@@ -71,7 +72,7 @@
   <text x="264" y="162" text-anchor="end" class="t-mono t-path">old with new</text>
   <text x="264" y="178" text-anchor="end" class="t-tiny">3,406 octets</text>
 
-  <text x="4" y="290" class="t-tiny">Link certificates as in RFC 9810, section 4.4: self-issued,</text>
-  <text x="4" y="306" class="t-tiny">they consume no depth budget. Both touch the traditional</text>
-  <text x="4" y="322" class="t-tiny">key: a hybrid floor admits neither.</text>
+  <text x="4" y="290" class="t-tiny">Optional link certificates (RFC 9810, 4.4), self-issued</text>
+  <text x="4" y="306" class="t-tiny">for a subordinate CA: no depth budget. Both touch the</text>
+  <text x="4" y="322" class="t-tiny">traditional key: a hybrid floor admits neither.</text>
 </svg>
