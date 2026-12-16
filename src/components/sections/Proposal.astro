@@ -13,6 +13,15 @@ const removed = [
   ],
 ];
 
+// The transition is not a fourth capability: it is a change of the floor and of
+// the nodes that runs across the three moments, so each capability gets its own
+// post-quantum question.
+const transition = [
+  { cls: 'govern', q: 'If I raise my floor on a given date, which certificates stop being admissible, and if I sign this cross-certificate with my new key, which paths come back?' },
+  { cls: 'discover', q: 'Is there a path for this certificate that meets my floor, and which one do I prefer?' },
+  { cls: 'audit', q: 'Under which floor was the path admitted, or was the certificate denied because no path met it?' },
+];
+
 const caps = [
   {
     name: 'Govern',
@@ -56,7 +65,7 @@ const caps = [
 
   <div class="tbl-wrap tbl-wrap--measure">
     <table class="tbl removed">
-      <caption><b>Table 2.</b> Remove each component and see what falls.</caption>
+      <caption><b>Table 3.</b> Remove each component and see what falls.</caption>
       <tbody>
         {
           removed.map(([what, effect], i) => (
@@ -89,6 +98,23 @@ const caps = [
         </div>
       ))
     }
+  </div>
+
+  <div class="transition">
+    <p class="label">Across the three moments · the post-quantum transition</p>
+    <div class="grid-3">
+      {
+        transition.map((t) => (
+          <p class={`small cap--${t.cls}`}>{t.q}</p>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="prose after-strip">
+    <p>
+      The transition is not a fourth capability. It adds no new formal object and is not a fourth moment or a fourth person, but a change of the floor and of the nodes that <strong>runs across the three moments</strong>, and puts each of the three questions to the test.
+    </p>
   </div>
 </Chapter>
 
@@ -132,6 +158,35 @@ const caps = [
   }
   .cap--audit {
     border-color: var(--audit);
+  }
+
+  .transition {
+    margin-top: 2.6rem;
+    padding: 1.1rem 1.2rem 1.2rem;
+    border-top: 1px dashed var(--rule-strong);
+    border-bottom: 1px dashed var(--rule-strong);
+  }
+  .transition .label {
+    margin: 0 0 0.9rem;
+    color: var(--brass-soft);
+  }
+  .transition .small {
+    margin: 0;
+    padding-left: 1.2rem;
+    border-left: 1px solid;
+    color: var(--text);
+  }
+  .transition .cap--govern {
+    border-color: var(--govern);
+  }
+  .transition .cap--discover {
+    border-color: var(--discover);
+  }
+  .transition .cap--audit {
+    border-color: var(--audit);
+  }
+  .after-strip {
+    margin-top: 2rem;
   }
 
   @media (max-width: 640px) {
