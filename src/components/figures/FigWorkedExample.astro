@@ -17,7 +17,7 @@ type Box = { name: string; sub: string; alg: string; cls: string; edge: string }
 const lanes: { id: string; y: number; entry: string; boxes: Box[]; note?: string; state: 'ok' | 'deny' | 'best' }[] = [
   {
     id: 'C1',
-    y: 72,
+    y: 84,
     entry: 'e2 · 3',
     state: 'best',
     boxes: [
@@ -27,7 +27,7 @@ const lanes: { id: string; y: number; entry: string; boxes: Box[]; note?: string
   },
   {
     id: 'C2',
-    y: 142,
+    y: 158,
     entry: 'e4 · 2',
     state: 'deny',
     boxes: [{ name: 'I', sub: 'A1', alg: 'ECDSA P-384', cls: 'box-deny', edge: '' }],
@@ -35,7 +35,7 @@ const lanes: { id: string; y: number; entry: string; boxes: Box[]; note?: string
   },
   {
     id: 'C3',
-    y: 212,
+    y: 232,
     entry: 'e5 · 1',
     state: 'deny',
     boxes: [
@@ -46,7 +46,7 @@ const lanes: { id: string; y: number; entry: string; boxes: Box[]; note?: string
   },
   {
     id: 'C4',
-    y: 282,
+    y: 306,
     entry: 'e8 · 3',
     state: 'ok',
     boxes: [
@@ -143,7 +143,7 @@ const sub = (s: string) =>
   <text x="740" y="352" text-anchor="end" class="t-tiny">cost in octet-equivalents, with κ = 6,000 per boundary</text>
 </svg>
 
-<svg class="svg-fig fig-narrow" viewBox="0 0 360 420" role="img" aria-labelledby="wen-t">
+<svg class="svg-fig fig-narrow" viewBox="0 0 360 450" role="img" aria-labelledby="wen-t">
   <title id="wen-t">Worked example: four candidate paths from R_B to the issuing CA Iss_C</title>
   <defs>
     <marker id="wen-ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
@@ -165,17 +165,17 @@ const sub = (s: string) =>
   <text x="276" y="22" text-anchor="middle"><tspan class="t-strong">I</tspan><tspan class="t-small" dy="4">B</tspan></text>
   <text x="276" y="38" text-anchor="middle" class="t-tiny">P-384 + ML-DSA-65</text>
 
-  <path class="edge-muted" d="M276 46 V58 H18 V304" />
+  <path class="edge-muted" d="M276 46 V60 H10 V327" />
 
   {
     lanes.map((l) => (
       <g>
-        <text x="4" y={l.y - 4} class={`t-label ${l.state === 'best' ? 't-path' : l.state === 'deny' ? 't-deny' : ''}`}>
+        <text x="24" y={l.y - 7} class={`t-label ${l.state === 'best' ? 't-path' : l.state === 'deny' ? 't-deny' : ''}`}>
           {l.id} · {l.entry}
         </text>
         <path
           class={l.state === 'best' ? 'edge-path' : l.state === 'deny' ? 'edge-deny' : 'edge'}
-          d={`M18 ${l.y + 21} H${BX - 4}`}
+          d={`M10 ${l.y + 21} H${BX - 4}`}
           marker-end={l.state === 'best' ? 'url(#wen-ara)' : 'url(#wen-ar)'}
         />
         {l.boxes.map((b, i) => {
@@ -225,8 +225,9 @@ const sub = (s: string) =>
     ))
   }
 
-  <line class="grid-line" x1="4" y1="346" x2="356" y2="346" />
-  <text x="4" y="366" class="t-mono t-path">C1 = (e1, e2, e3)  22,289 ✓</text>
-  <text x="4" y="384" class="t-mono">C4 = (e1, e8, e9)  24,046</text>
-  <text x="4" y="408" class="t-tiny">label: path · edge · pathLenConstraint;  octet-equivalents, κ = 6,000</text>
+  <line class="grid-line" x1="4" y1="370" x2="356" y2="370" />
+  <text x="4" y="390" class="t-mono t-path">C1 = (e1, e2, e3)  22,289 ✓</text>
+  <text x="4" y="408" class="t-mono">C4 = (e1, e8, e9)  24,046</text>
+  <text x="4" y="430" class="t-tiny">label: path · edge · pathLenConstraint</text>
+  <text x="4" y="444" class="t-tiny">cost in octet-equivalents, κ = 6,000 per boundary</text>
 </svg>
