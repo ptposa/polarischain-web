@@ -1,0 +1,153 @@
+---
+// The pieces of the model, in the order the section presents them. In full,
+// it opens the section as an index of the puzzle; with `active`, it opens each
+// subsection as a strip with its own piece highlighted.
+interface Props {
+  /** The piece to highlight; without it the map is shown in full. */
+  active?: string;
+}
+
+const { active } = Astro.props;
+
+const pieces = [
+  { id: 'model-edge', n: '6.1', name: 'Graph', m: 'G|<sub>t</sub>', text: 'Keys as nodes, each with its level; certificates as edges, with their constraints Φ.' },
+  { id: 'model-policy', n: '6.2', name: 'Policy', m: 'π<sub>d</sub>', text: 'What belongs to the receiver: anchors, floor τ<sub>d</sub>, algorithm lists, purposes, freshness.' },
+  { id: 'model-cost', n: '6.3', name: 'Cost', m: 'w<sub>d</sub>', text: 'Common facts of each edge, priced by the receiver. Posture is a floor, not a cost.' },
+  { id: 'model-state', n: '6.4', name: 'State', m: 's, δ', text: 'What the validation carries along a path, certificate by certificate.' },
+  { id: 'model-paths', n: '6.5', name: 'Paths', m: 'P<sup>*</sup><sub>d</sub>(c)', text: 'The admissible paths for the presented certificate, and the one the receiver selects.' },
+  { id: 'model-cone', n: '6.8', name: 'Cone', m: 'Cone<sub>d</sub>', text: 'The keys the receiver reaches from its anchors. Nothing outside moves its decisions.' },
+  { id: 'how-it-works', n: '7–8', name: 'Verdict', m: 'Audit', text: 'The verdict inside the handshake, and the outcome Audit records with its reason.' },
+];
+---
+
+<nav class:list={['mm', active ? 'mm--strip' : 'mm--full']} aria-label={active ? 'Where this piece sits in the model' : 'The pieces of the model'}>
+  {!active && <p class="mm__title">The pieces of the model, in the order this section presents them</p>}
+  <ol class="mm__list">
+    {
+      pieces.map((p) => (
+        <li class:list={['mm__piece', { 'is-active': p.id === active }]}>
+          <a href={`#${p.id}`} aria-current={p.id === active ? 'location' : undefined}>
+            <span class="mm__n">{p.n}</span>
+            <span class="mm__name">{p.name}</span>
+            <span class="mm__m m" set:html={p.m} />
+            {!active && <span class="mm__text" set:html={p.text} />}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .mm {
+    margin: 2.4rem auto 0;
+    max-width: var(--wide);
+    font-family: var(--font-figure);
+  }
+  .mm__title {
+    margin: 0 0 0.8rem;
+    font-size: var(--small-size);
+    color: var(--text-muted);
+  }
+  .mm__list {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+  }
+  .mm__piece {
+    position: relative;
+    margin: 0;
+  }
+  /* The arrow between two pieces: the order is the order of the computation. */
+  .mm__piece + .mm__piece::before {
+    content: '→';
+    position: absolute;
+    left: -0.45rem;
+    top: 0.55rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+  .mm__piece a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    height: 100%;
+    padding: 0.55rem 0.8rem 0.7rem;
+    border-top: 1px solid var(--rule-strong);
+    color: var(--text-soft);
+    text-decoration: none;
+  }
+  .mm__piece a:hover {
+    border-top-color: var(--brass-soft);
+    color: var(--text);
+  }
+  .mm__n {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+  .mm__name {
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .mm__m {
+    font-size: 0.9rem;
+    color: var(--brass-soft);
+  }
+  .mm__text {
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .mm--strip {
+    margin: 0.6rem 0 1.4rem;
+  }
+  .mm--strip .mm__piece a {
+    padding: 0.35rem 0.6rem 0.4rem;
+    opacity: 0.55;
+  }
+  .mm--strip .mm__piece + .mm__piece::before {
+    top: 0.35rem;
+  }
+  .mm--strip .mm__name {
+    font-size: 0.8rem;
+  }
+  .mm--strip .mm__m {
+    font-size: 0.78rem;
+  }
+  .mm__piece.is-active a {
+    opacity: 1;
+    border-top: 2px solid var(--brass-soft);
+  }
+
+  @media (max-width: 900px) {
+    .mm__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      row-gap: 0.6rem;
+    }
+  }
+  @media (max-width: 560px) {
+    .mm--full .mm__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* On a phone the strip keeps one line: only the number and the name. */
+    .mm--strip .mm__list {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .mm--strip .mm__m,
+    .mm--strip .mm__piece + .mm__piece::before {
+      display: none;
+    }
+    .mm--strip .mm__name {
+      font-size: 0.66rem;
+    }
+    .mm--strip .mm__piece a {
+      padding: 0.3rem 0.15rem;
+    }
+  }
+</style>

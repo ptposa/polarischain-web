@@ -1,5 +1,6 @@
 ---
 import { citeNum } from '../../data/references';
+import ModelMap from '../ModelMap.astro';
 import Chapter from '../Chapter.astro';
 import Figure from '../Figure.astro';
 import FigState from '../figures/FigState.astro';
@@ -181,7 +182,7 @@ const exEdges = [
 ];
 ---
 
-<Chapter id="model" num="5" kicker="The model" title="One common graph, read by each receiver">
+<Chapter id="model" num="6" kicker="The model" title="One common graph, read by each receiver">
   <div class="prose">
     <p>
       The model rests on a single object, the certification graph of the federation at a given instant,
@@ -195,6 +196,8 @@ const exEdges = [
       Every example takes its names from the use case, in which domain A publishes its systems under <code class="dns">altair.example</code> and the cross-certificate that Intermediate B issues to Intermediate A permits the names under <code class="dns">ops.altair.example</code>, those of its operations department, while it excludes <code class="dns">ext.ops.altair.example</code>, where A enrols the machines of its contractors. The client throughout is <code class="dns">erp.ops.altair.example</code>, from which B demands its own certificate policy <span class="m">p<sub>B</sub></span>, a policy that the cross-certificate maps to the policy <span class="m">p<sub>A</sub></span> of A.
     </p>
   </div>
+
+  <ModelMap />
 
   <div class="thm">
     <p>
@@ -230,7 +233,8 @@ const exEdges = [
     </p>
   </div>
 
-  <h3 class="sub"><span>5.1</span> When a certificate is an edge</h3>
+  <h3 class="sub" id="model-edge"><span>6.1</span> When a certificate is an edge</h3>
+  <ModelMap active="model-edge" />
   <div class="prose">
     <p>
       Not every certificate in the material is an edge, since a certificate issued with the key <span class="m">u</span> for the key <span class="m">v</span> is one only if it meets seven conditions, the first six taken from RFC 5280 and the last
@@ -274,7 +278,8 @@ const exEdges = [
     </p>
   </div>
 
-  <h3 class="sub"><span>5.2</span> The policy of the receiver</h3>
+  <h3 class="sub" id="model-policy"><span>6.2</span> The policy of the receiver</h3>
+  <ModelMap active="model-policy" />
   <div class="eq" role="math" aria-label="Policy of the receiver d">
     <span class="eq__body" set:html={eqPolicy} />
     <span class="eq__n" id="eq-4">(4)</span>
@@ -317,7 +322,8 @@ const exEdges = [
     </p>
   </div>
 
-  <h3 class="sub"><span>5.3</span> The cost, and why posture is not in it</h3>
+  <h3 class="sub" id="model-cost"><span>6.3</span> The cost, and why posture is not in it</h3>
+  <ModelMap active="model-cost" />
   <div class="prose">
     <p>
       Among the paths that its policy lets it consider, the receiver prefers the cheapest, and the cost that decides between them has two levels, the common facts carried by each edge and the price that one receiver puts on them through a single parameter.
@@ -433,7 +439,8 @@ const exEdges = [
     Since the protection of a chain is set by its weakest link, posture is not added into the cost but demanded, as a floor, of every key on the path.
   </p>
 
-  <h3 class="sub"><span>5.4</span> What the validation carries along a path</h3>
+  <h3 class="sub" id="model-state"><span>6.4</span> What the validation carries along a path</h3>
+  <ModelMap active="model-state" />
   <div class="prose">
     <p>
       Each certificate brings constraints, the path accumulates them in a state, and the transition computes the next state from the previous one. A state is a card with six slots, and the state space <span class="m">S</span> is the set of every possible card, written as a Cartesian product because each card holds one value of each slot at once.
@@ -446,7 +453,7 @@ const exEdges = [
   </div>
   <Where items={where7} label="Components of (7)" />
 
-  <Figure num={5} class="figure--compact" caption="The six slots of a state and the product that forms the space S, with the state of the use-case route on reaching Intermediate A.">
+  <Figure num={6} class="figure--compact" caption="The six slots of a state and the product that forms the space S, with the state of the use-case route on reaching Intermediate A.">
     <FigState />
   </Figure>
 
@@ -459,7 +466,8 @@ const exEdges = [
     </p>
   </div>
 
-  <h3 class="sub"><span>5.5</span> Admissible paths and the selected one</h3>
+  <h3 class="sub" id="model-paths"><span>6.5</span> Admissible paths and the selected one</h3>
+  <ModelMap active="model-paths" />
   <div class="thm">
     <p>
       <b>Definition 2 (admissible path).</b> For the receiver <span class="m">d</span>, the presented certificate <span class="m">c</span>, the instant <span class="m">t</span> and a floor <span class="m">τ</span>, the admissible paths are the set
@@ -487,7 +495,7 @@ const exEdges = [
   </div>
   <Where items={where9} label="Components of (9)" />
 
-  <Figure num={6} class="figure--compact" caption="The conditions of an admissible path over the use-case route, and the selection among the paths that meet them.">
+  <Figure num={7} class="figure--compact" caption="The conditions of an admissible path over the use-case route, and the selection among the paths that meet them.">
     <FigAdmissionMap />
   </Figure>
 
@@ -547,7 +555,7 @@ const exEdges = [
     An admissible path decides whether there is a route to propose and the cost only decides which, but the certificate is not accepted until the server validates that route and TLS checks that the client holds the key.
   </p>
 
-  <h3 class="sub"><span>5.6</span> A worked example</h3>
+  <h3 class="sub"><span>6.6</span> A worked example</h3>
   <div class="prose">
     <p>
       With admission and selection defined, a whole case can be solved for receiver B, whose anchor is Root B and whose floor is <span class="m">τ<sub>B</sub></span> = (<code>hybrid</code>, 0), and which accepts
@@ -559,7 +567,7 @@ const exEdges = [
     </p>
   </div>
 
-  <Figure num={7} caption="Four candidate paths from Root B to Issuing C. Two fall to different constraints and the cost selects C₁, the path through the hybrid intermediate.">
+  <Figure num={8} caption="Four candidate paths from Root B to Issuing C. Two fall to different constraints and the cost selects C₁, the path through the hybrid intermediate.">
     <FigWorkedExample />
   </Figure>
 
@@ -605,11 +613,11 @@ const exEdges = [
     </p>
   </div>
 
-  <Figure num={8} caption="The floor decides which paths compete; the price of a boundary decides which of them wins. Move κ and change the floor.">
+  <Figure num={9} caption="The floor decides which paths compete; the price of a boundary decides which of them wins. Move κ and change the floor.">
     <FigFloorPrice />
   </Figure>
 
-  <h3 class="sub"><span>5.7</span> Three results</h3>
+  <h3 class="sub"><span>6.7</span> Three results</h3>
   <div class="prose">
     <p>
       The exact enumeration of the example does not scale, and making the search tractable depends on three results that this work states and does not implement, so that pruning by dominance is a deployment extension and not the search of the thesis. Dijkstra’s algorithm with one label per node is not correct on this graph, because two paths can reach the same key with different accumulated states and the dearer one cannot be discarded, since its state may admit continuations the cheaper one forbids. The exact technique is a
@@ -657,7 +665,8 @@ const exEdges = [
     </p>
   </div>
 
-  <h3 class="sub"><span>5.8</span> The cone of trust and confinement</h3>
+  <h3 class="sub" id="model-cone"><span>6.8</span> The cone of trust and confinement</h3>
+  <ModelMap active="model-cone" />
   <div class="prose">
     <p>
       In a federation any member can publish certificates and evidence, and controlling the transitivity of trust demands knowing which of those publications can change a receiver’s decisions. The answer is stated with its cone of trust, formed by the keys of its valid anchors and every key reached from them along edges of its subgraph under the last floor of its list.
@@ -680,7 +689,7 @@ const exEdges = [
     Nothing signed by a domain the receiver does not reach from its anchors can make it admit a certificate or deny one, and inside its cone what a foreign key can get admitted is bounded by the constraints of the receiver’s own edges that lead to it.
   </p>
 
-  <Figure num={9} class="figure--large" caption="The cone of trust of receiver B, inside its subgraph, inside the common graph. Change the floor of B and watch the cone follow it.">
+  <Figure num={10} class="figure--large" caption="The cone of trust of receiver B, inside its subgraph, inside the common graph. Change the floor of B and watch the cone follow it.">
     <FigCone />
   </Figure>
 

@@ -5,47 +5,61 @@ import Chapter from '../Chapter.astro';
 const adversaries = [
   {
     who: 'Network, no keys',
+    reach: 'strong',
     can: 'Replays public certificates and opens connections.',
     gets: 'Computation spent at the receiver.',
     not: 'Admission, because the proof of possession fails.',
   },
   {
     who: 'Holder of a valid certificate',
+    reach: 'strong',
     can: 'Presents it with whatever chain it likes.',
     gets: 'Its own admission, if it is admissible.',
     not: 'Choosing the path, or widening its names or policies.',
   },
   {
     who: 'Malicious or compromised member domain',
+    reach: 'bounded',
     can: 'Issues certificates, cross-certificates, evidence and statements, and publishes them.',
     gets: 'Admission of its subjects within what others’ constraints leave open; attracting the selection with a cheap path; denials or a longer search in the receivers that reach its keys.',
     not: 'Fabricating others’ edges, escaping a constraint written in a cross-certificate issued to it, or influencing a receiver that does not reach its keys.',
   },
   {
     who: 'Operator of the common log',
+    reach: 'bounded',
     can: 'Omits, delays or reorders entries, shows split views, serves an old state.',
     gets: 'Denials and, while earlier evidence is still valid, acceptance of a certificate already revoked.',
     not: 'Forging entries.',
   },
   {
     who: 'Dishonest witnesses, up to the tolerated number',
+    reach: 'strong',
     can: 'Cosign any checkpoint.',
     gets: 'Nothing against a reader that demands the minimum quorum.',
     not: 'Making two readers accept incompatible histories.',
   },
   {
     who: 'Cryptanalytic',
+    reach: 'bounded',
     can: 'Signs as any key of a broken algorithm, or as a weak key.',
     gets: 'Admission through any broken node the receiver admits; forged evidence or checkpoints signed with that algorithm.',
     not: 'Anything through the nodes that the floor, the algorithm lists or the exclusions leave out.',
   },
   {
     who: 'Insider of the receiver',
+    reach: 'out',
     can: 'Changes the policy, the anchors or the decision record.',
     gets: 'Everything.',
     not: 'Out of scope.',
   },
 ];
+
+// The three values of the guarantee, as the closing paragraph states them.
+const reachLabel: Record<string, string> = {
+  strong: 'Strong guarantee',
+  bounded: 'Damage bounded',
+  out: 'Out of scope',
+};
 
 const hypotheses = [
   'The signature algorithms the receiver admits under the last floor of its list resist forgery.',
@@ -57,7 +71,7 @@ const hypotheses = [
 ];
 ---
 
-<Chapter id="threats" num="6" kicker="Threat model" title="Against whom the guarantees hold">
+<Chapter id="threats" num="10" kicker="Threat model" title="Against whom the guarantees hold">
   <div class="prose">
     <p>
       The properties of the model do not hold equally against every adversary, and the assets they protect are four: the integrity of the admission decision and its availability, the confidentiality of each domain’s policy and topology, and the integrity of the record of its decisions.
@@ -79,31 +93,24 @@ const hypotheses = [
     </ol>
   </div>
 
-  <div class="tbl-wrap wide">
-    <table class="tbl">
-      <caption><b>Table 6.</b> Adversaries considered and the reach of each one.</caption>
-      <thead>
-        <tr>
-          <th scope="col">Adversary</th>
-          <th scope="col">Capability</th>
-          <th scope="col">Achieves</th>
-          <th scope="col">Does not achieve</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          adversaries.map((a) => (
-            <tr>
-              <th scope="row">{a.who}</th>
-              <td data-label="Capability">{a.can}</td>
-              <td data-label="Achieves">{a.gets}</td>
-              <td data-label="Does not achieve">{a.not}</td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
+  <ul class="advs" aria-label="Adversaries considered and the reach of each one">
+    {
+      adversaries.map((a) => (
+        <li class={`adv adv--${a.reach}`}>
+          <p class="adv__reach">{reachLabel[a.reach]}</p>
+          <h3 class="adv__who">{a.who}</h3>
+          <dl>
+            <dt>Can</dt>
+            <dd>{a.can}</dd>
+            <dt>Gets</dt>
+            <dd>{a.gets}</dd>
+            <dt>Cannot</dt>
+            <dd>{a.not}</dd>
+          </dl>
+        </li>
+      ))
+    }
+  </ul>
 
   <div class="prose">
     <p>
@@ -111,7 +118,7 @@ const hypotheses = [
       reducing it to a mere denial, and the case that prevents it is the omission of evidence, because whoever
       withholds the latest revocation list leaves the previous one in force for as long as the
       receiver’s freshness bound <span class="m">F<sub>d</sub></span> allows. Against the cryptanalytic adversary the floor reaches the keys that sign the evidence, because in the direct profile each list is signed by a key of the path itself, but it does not cover
-      the signature of the log or the authentication of the channel. Finally, a domain that the receiver does not reach from its anchors cannot move any of its decisions, which is the confinement of section 5.8.
+      the signature of the log or the authentication of the channel. Finally, a domain that the receiver does not reach from its anchors cannot move any of its decisions, which is the confinement of section 6.8.
     </p>
   </div>
 </Chapter>
@@ -133,18 +140,65 @@ const hypotheses = [
     color: var(--brass);
   }
 
-  .wide {
-    max-width: none;
+  /* One card per adversary: what it can do, what it gets and what it cannot. */
+  .advs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 1.4rem 1.6rem;
+    max-width: var(--wide);
+    margin: 2.6rem 0 0;
+    padding: 0;
+    list-style: none;
   }
-
-  .wide th[scope='row'] {
-    width: 22%;
+  .adv {
+    margin: 0;
+    padding: 0.9rem 1rem 1rem;
+    border-top: 2px solid var(--rule-strong);
+    background: rgba(186, 198, 217, 0.03);
   }
-
-  @media (max-width: 640px) {
-    .wide th[scope='row'] {
-      width: 100%;
-    }
+  .adv--strong {
+    border-top-color: var(--allow, #6fbf8e);
+  }
+  .adv--bounded {
+    border-top-color: var(--brass-soft);
+  }
+  .adv--out {
+    border-top-color: var(--text-muted);
+  }
+  .adv__reach {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-figure);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .adv--strong .adv__reach {
+    color: var(--allow, #6fbf8e);
+  }
+  .adv--bounded .adv__reach {
+    color: var(--brass-soft);
+  }
+  .adv__who {
+    margin: 0 0 0.7rem;
+    font-size: 1.08rem;
+  }
+  .adv dl {
+    margin: 0;
+    font-family: var(--font-figure);
+    font-size: var(--small-size);
+    line-height: 1.45;
+  }
+  .adv dt {
+    margin-top: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .adv dd {
+    margin: 0.1rem 0 0;
+    color: var(--text-soft);
   }
 
 

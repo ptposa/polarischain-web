@@ -4,11 +4,11 @@ import Figure from '../Figure.astro';
 import FigEcosystem from '../figures/FigEcosystem.astro';
 ---
 
-<Chapter id="ecosystem" num="11" kicker="The ecosystem" title="Who publishes, who verifies and who decides">
+<Chapter id="ecosystem" num="5" kicker="The ecosystem" title="Who publishes, who verifies and who decides">
   <div class="prose">
     <p>
-      The previous sections describe the pieces one by one, and Figure 14 puts them together, as Annex III of
-      the thesis does. It is told from receiver B and the client of A of the use case, but every domain plays
+      Before the formal model, Figure 5 shows the whole system at once, as Annex III of the thesis does, and the
+      sections that follow take its pieces one by one. It is told from receiver B and the client of A of the use case, but every domain plays
       both roles, because every domain publishes and every domain receives.
     </p>
     <p>
@@ -28,7 +28,7 @@ import FigEcosystem from '../figures/FigEcosystem.astro';
 
   <p class="key">The material is common to every domain; the anchors, the policy and the decision belong to each receiver.</p>
 
-  <Figure num={14} class="figure--large" caption="Who publishes, who verifies and who decides, step by step. Annex III of the thesis brought up to date; the support for Merkle Tree Certificates, optional for every domain, appears with the switch. The common log is specified; its implementation is ongoing work.">
+  <Figure num={5} class="figure--large" caption="Who publishes, who verifies and who decides, step by step. Annex III of the thesis brought up to date; the support for Merkle Tree Certificates, optional for every domain, appears with the switch. The common log is specified; its implementation is ongoing work.">
     <FigEcosystem />
   </Figure>
 </Chapter>
