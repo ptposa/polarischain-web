@@ -106,15 +106,15 @@ const nLabel = (place: string) => {
           </desc>
 
           {zs.map((z) => {
-            // The title of each band goes in a tag tinted with its colour. The
-            // title is monospaced, 0.6em a character plus its letter-spacing:
-            // 0.14em wide, 0.1em on phones, where the tag must stay clear of
-            // the path through C.
+            // The title of each band goes in a tag tinted with its colour. Its
+            // width is estimated here, at about 0.68em a capital plus the
+            // letter-spacing, and the script fits it to the text once the
+            // font has loaded.
             const zx = wide ? 36 : 22;
             const ty = z.y + (wide ? 25 : 21);
             const fs = wide ? 11 : 10;
-            const ls = wide ? 0.14 : 0.1;
-            const tw = z.title.length * fs * (0.6 + ls) - fs * ls;
+            const ls = wide ? 0.08 : 0.06;
+            const tw = z.title.length * fs * (0.68 + ls);
             return (
               <g class={`pd-zone pd-zone--${z.id}`}>
                 <rect x={wide ? 16 : 6} y={z.y} width={wide ? 668 : 374} height={z.h} />
@@ -321,15 +321,15 @@ const nLabel = (place: string) => {
     stroke-width: 1;
     stroke-dasharray: 2 5;
   }
+  /* All the text of the drawing is in the face of the other figures. */
   .pd-zone__title {
-    font-family: var(--font-mono);
     font-size: 11px;
-    letter-spacing: 0.14em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
   }
   .pd-zone__sub {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.04em;
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
     fill: var(--text-muted);
   }
   .pd-zone__sub :global(.pd-lv--hybrid) {
@@ -496,14 +496,10 @@ const nLabel = (place: string) => {
     fill: var(--pd-rp-75);
   }
   .pd-node--ee .pd-t {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 400;
-    fill: var(--text-soft);
+    fill: var(--pd-origin);
   }
   .pd-f {
-    font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 10.5px;
     fill: var(--text-soft);
   }
   /* The DNS name in the colour it has everywhere on the site. */
@@ -511,12 +507,12 @@ const nLabel = (place: string) => {
     fill: var(--dns);
   }
   .pd-k {
+    font-size: 9.5px;
     fill: var(--text-muted);
     letter-spacing: 0.08em;
   }
   .pd-s {
-    font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 10.5px;
     fill: var(--allow);
   }
 
@@ -622,17 +618,17 @@ const nLabel = (place: string) => {
     }
     .pd-zone__title {
       font-size: 10px;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.06em;
     }
     .pd-zone__sub {
-      font-size: 9.5px;
+      font-size: 10px;
     }
     .pd-t {
       font-size: 13px;
     }
     .pd-f,
     .pd-s {
-      font-size: 10.5px;
+      font-size: 11px;
     }
   }
 

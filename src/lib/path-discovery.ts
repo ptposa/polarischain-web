@@ -14,7 +14,32 @@ type StatusState = 'search' | 'eval' | 'reject' | 'alt' | 'found';
 
 /** Every drawing of the artefact (wide and narrow) runs on its own. */
 export function initPathDiscovery(): void {
-  document.querySelectorAll<HTMLElement>('[data-pd]').forEach(setup);
+  const roots = Array.from(document.querySelectorAll<HTMLElement>('[data-pd]'));
+  roots.forEach(setup);
+
+  // The tags of the band titles are fitted to their text once the font has
+  // loaded, and again when the page crosses the width where the phone
+  // drawing, with its own sizes, takes over.
+  const fit = (): void => roots.forEach(fitTags);
+  void document.fonts.ready.then(fit);
+  window.matchMedia('(max-width: 719px)').addEventListener('change', fit);
+}
+
+/** Size each band tag to its title, measured on a canvas so that the hidden
+ *  drawing is measured too. */
+function fitTags(root: HTMLElement): void {
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return;
+  root.querySelectorAll<SVGRectElement>('.pd-zone__tag').forEach((tag) => {
+    const t = tag.nextElementSibling;
+    if (!(t instanceof SVGTextElement)) return;
+    const cs = getComputedStyle(t);
+    const text = t.textContent ?? '';
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const ls = parseFloat(cs.letterSpacing) || 0;
+    const w = ctx.measureText(text).width + ls * (text.length - 1);
+    tag.setAttribute('width', (w + 15).toFixed(1));
+  });
 }
 
 function setup(root: HTMLElement): void {
