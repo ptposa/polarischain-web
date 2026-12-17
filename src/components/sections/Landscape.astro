@@ -168,7 +168,7 @@ const related = [
         {
           related.map((r, i) => (
             <tr class:list={{ 'is-first': i === 0 || related[i - 1].cap !== r.cap }}>
-              <td data-label="Question" class="q"><span class={`tag tag--q q--${r.cap.toLowerCase()}`}>{r.cap}</span></td>
+              <td data-label="Question" class="q"><span class={`tag tag--q q--${r.cap.toLowerCase()} tag--${r.cap.toLowerCase()}`}>{r.cap}</span></td>
               <th scope="row">
                 {r.who}{' '}
                 {r.refs.map((k, i) => (
@@ -233,11 +233,7 @@ const related = [
   .q--audit {
     color: var(--audit);
   }
-  /* The transition is not a fourth capability but the question that crosses
-     the three, so its tag is neutral and borrows the colour of no plane. */
-  .q--transition {
-    color: var(--text-muted);
-  }
+  /* Transition takes the shared neutral tag, .tag--transition. */
   @media (max-width: 640px) {
     .authorities th {
       width: 100%;

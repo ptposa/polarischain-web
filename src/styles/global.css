@@ -847,6 +847,14 @@ a[href^='#ref-'] {
   color: var(--pq);
 }
 
+/* The post-quantum transition is not a fourth capability but what runs
+   across the three, so every note about it carries this one neutral tag,
+   in the colour of no plane. */
+.tag--transition {
+  color: var(--text-muted);
+  font-family: var(--font-figure);
+}
+
 .tag--proved {
   color: var(--allow);
   font-family: var(--font-figure);

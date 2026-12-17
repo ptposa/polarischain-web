@@ -14,28 +14,25 @@ const removed = [
 ];
 
 // The transition is not a fourth capability: it is a change of the floor and of
-// the nodes that runs across the three moments, so each capability gets its own
-// post-quantum question.
-const transition = [
-  { cls: 'govern', q: 'If I raise my floor on a given date, which certificates stop being admissible, and if I sign this cross-certificate with my new key, which paths come back?' },
-  { cls: 'discover', q: 'Is there a path for this certificate that meets my floor, and which one do I prefer?' },
-  { cls: 'audit', q: 'Under which floor was the path admitted, or was the certificate denied because no path met it?' },
-];
-
+// the nodes that runs across the three moments, so each capability carries its
+// own post-quantum question, behind the neutral tag of the transition.
 const caps = [
   {
     name: 'Govern',
     cls: 'govern',
+    pq: 'If I raise my floor on a given date, which certificates stop being admissible, and if I sign this cross-certificate with my new key, which paths come back?',
     text: 'Before a cross-certificate is signed or a policy changes, it tells which certificates become admissible and which stop being so, for the issuer and for the third parties that trust its anchors.',
   },
   {
     name: 'Discover',
     cls: 'discover',
+    pq: 'Is there a path for this certificate that meets my floor, and which one do I prefer?',
     text: 'Inside the handshake, it decides whether an admissible path exists for the presented certificate from an anchor the receiver accepts and, if there are several, which one the receiver prefers.',
   },
   {
     name: 'Audit',
     cls: 'audit',
+    pq: 'Under which floor was the path admitted, or was the certificate denied because no path met it?',
     text: 'After the decision, it gives not another verdict but its reason, one of seven defined outcomes, together with a record that reproduces it.',
   },
 ];
@@ -95,20 +92,12 @@ const caps = [
         <div class={`cap cap--${c.cls}`}>
           <h3>{c.name}</h3>
           <p class="small">{c.text}</p>
+          <p class="small cap__pq">
+            <span class="tag tag--transition">Transition</span> <em>{c.pq}</em>
+          </p>
         </div>
       ))
     }
-  </div>
-
-  <div class="transition">
-    <p class="label">Across the three moments · the post-quantum transition</p>
-    <div class="grid-3">
-      {
-        transition.map((t) => (
-          <p class={`small cap--${t.cls}`}>{t.q}</p>
-        ))
-      }
-    </div>
   </div>
 
   <div class="prose after-strip">
@@ -150,6 +139,13 @@ const caps = [
   .cap .small {
     margin: 0;
   }
+  .cap .cap__pq {
+    margin-top: 0.9rem;
+    color: var(--text-muted);
+  }
+  .cap__pq .tag {
+    margin-right: 0.3rem;
+  }
   .cap--govern {
     border-color: var(--govern);
   }
@@ -160,31 +156,6 @@ const caps = [
     border-color: var(--audit);
   }
 
-  .transition {
-    margin-top: 2.6rem;
-    padding: 1.1rem 1.2rem 1.2rem;
-    border-top: 1px dashed var(--rule-strong);
-    border-bottom: 1px dashed var(--rule-strong);
-  }
-  .transition .label {
-    margin: 0 0 0.9rem;
-    color: var(--brass-soft);
-  }
-  .transition .small {
-    margin: 0;
-    padding-left: 1.2rem;
-    border-left: 1px solid;
-    color: var(--text);
-  }
-  .transition .cap--govern {
-    border-color: var(--govern);
-  }
-  .transition .cap--discover {
-    border-color: var(--discover);
-  }
-  .transition .cap--audit {
-    border-color: var(--audit);
-  }
   .after-strip {
     margin-top: 2rem;
   }

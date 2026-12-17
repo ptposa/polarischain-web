@@ -68,7 +68,7 @@ const questions = [
           <h3>{x.q}</h3>
           <p class="small">{x.now}</p>
           <p class="small pq">
-            <b>In the transition</b> {x.pq}
+            <span class="tag tag--transition">Transition</span> {x.pq}
             {x.pqRef && (
               <>
                 {' '}
@@ -98,15 +98,13 @@ const questions = [
     margin: 0;
     color: var(--text-soft);
   }
+  /* The transition, in a lower voice inside each moment, behind the tag it
+     carries everywhere on the site. */
   .questions .pq {
     margin-top: 0.9rem;
-    padding-top: 0.7rem;
-    border-top: 1px dashed var(--rule, currentColor);
+    color: var(--text-muted);
   }
-  .questions .pq b {
-    display: block;
-    margin-bottom: 0.2rem;
-    color: var(--brass-soft);
-    font-weight: 600;
+  .questions .pq .tag {
+    margin-right: 0.3rem;
   }
 </style>
