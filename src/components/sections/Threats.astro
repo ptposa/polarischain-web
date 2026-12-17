@@ -70,6 +70,13 @@ const reachLabel: Record<string, string> = {
 // The table groups the adversaries by reach, in the order of the closing
 // paragraph: strong guarantee first, then bounded damage, then out of scope.
 const reaches = ['strong', 'bounded', 'out'];
+// Down the left of its group the reach reads sideways; the group of one row
+// breaks it in two so that the label does not make that row taller.
+const reachLines: Record<string, string[]> = {
+  strong: ['Strong guarantee'],
+  bounded: ['Damage bounded'],
+  out: ['Out of', 'scope'],
+};
 
 // Where each adversary strikes, in the order the ecosystem of figure 5 reads
 // from top to bottom. The cryptanalytic adversary reaches the keys of the
@@ -134,15 +141,16 @@ const hypotheses = [
       </defs>
 
       <g data-zone="domains">
-        <text x="10" y="18" class="t-label zs-tt-k">MEMBER DOMAINS</text>
-        <rect class="zs-k" x="10" y="32" width="76" height="34" />
-        <text x="48" y="53" text-anchor="middle" class="t-small">Domain A</text>
-        <rect class="zs-k" x="94" y="32" width="76" height="34" />
-        <text x="132" y="53" text-anchor="middle" class="t-small">Domain B</text>
-        <rect class="zs-k" x="178" y="32" width="76" height="34" />
-        <text x="216" y="53" text-anchor="middle" class="t-small">Domain C</text>
+        <rect class="zs-grp" x="4" y="8" width="256" height="84" />
+        <text x="16" y="24" class="t-label zs-tt-k">MEMBER DOMAINS</text>
+        <rect class="zs-k" x="16" y="36" width="72" height="44" />
+        <text x="52" y="62" text-anchor="middle" class="t-small">Domain A</text>
+        <rect class="zs-k" x="96" y="36" width="72" height="44" />
+        <text x="132" y="62" text-anchor="middle" class="t-small">Domain B</text>
+        <rect class="zs-k" x="176" y="36" width="72" height="44" />
+        <text x="212" y="62" text-anchor="middle" class="t-small">Domain C</text>
       </g>
-      <path class="edge zs-ctx" d="M256 49 H284" marker-end="url(#thr-ar)" />
+      <path class="edge zs-ctx" d="M260 50 H284" marker-end="url(#thr-ar)" />
 
       <g data-zone="log">
         <rect class="zs-log" x="286" y="18" width="250" height="64" />
@@ -188,15 +196,16 @@ const hypotheses = [
       </defs>
 
       <g data-zone="domains">
-        <text x="6" y="12" class="t-label zs-tt-k">DOMAINS</text>
-        <rect class="zs-k" x="6" y="20" width="42" height="28" />
-        <text x="27" y="38" text-anchor="middle" class="t-small">A</text>
-        <rect class="zs-k" x="52" y="20" width="42" height="28" />
-        <text x="73" y="38" text-anchor="middle" class="t-small">B</text>
-        <rect class="zs-k" x="98" y="20" width="42" height="28" />
-        <text x="119" y="38" text-anchor="middle" class="t-small">C</text>
+        <rect class="zs-grp" x="2" y="4" width="144" height="58" />
+        <text x="10" y="17" class="t-label zs-tt-k">DOMAINS</text>
+        <rect class="zs-k" x="10" y="24" width="38" height="30" />
+        <text x="29" y="43" text-anchor="middle" class="t-small">A</text>
+        <rect class="zs-k" x="55" y="24" width="38" height="30" />
+        <text x="74" y="43" text-anchor="middle" class="t-small">B</text>
+        <rect class="zs-k" x="100" y="24" width="38" height="30" />
+        <text x="119" y="43" text-anchor="middle" class="t-small">C</text>
       </g>
-      <path class="edge zs-ctx" d="M142 34 H160" marker-end="url(#thrn-ar)" />
+      <path class="edge zs-ctx" d="M146 34 H160" marker-end="url(#thrn-ar)" />
 
       <g data-zone="log">
         <rect class="zs-log" x="162" y="6" width="212" height="56" />
@@ -233,18 +242,28 @@ const hypotheses = [
     <table class="tbl advs">
       <caption><b>Table 6.</b> Against whom the guarantees hold: what each adversary can do, what it gets and what it cannot, grouped by the reach of the guarantee.</caption>
       <thead>
-        <tr><th scope="col">Adversary</th><th scope="col">Can</th><th scope="col">Gets</th><th scope="col">Cannot</th></tr>
+        <tr><td class="advs__corner"></td><th scope="col">Adversary</th><th scope="col">Can</th><th scope="col">Gets</th><th scope="col">Cannot</th></tr>
       </thead>
       {
         reaches.map((reach) => (
-          <tbody>
-            <tr class={`advs__grp advs__grp--${reach}`}>
-              <th scope="colgroup" colspan="4">{reachLabel[reach]}</th>
-            </tr>
+          <tbody class={`advs__grp--${reach}`}>
             {adversaries
               .filter((a) => a.reach === reach)
-              .map((a) => (
+              .map((a, i, group) => (
                 <tr class="adv" tabindex="0" data-zones={a.zones.join(' ')}>
+                  {i === 0 && (
+                    <th scope="rowgroup" rowspan={group.length} class="advs__reach" aria-label={reachLabel[reach]}>
+                      <span>
+                        {reachLines[reach].map((l, j) => (
+                          <>
+                            {j > 0 && ' '}
+                            {j > 0 && <br />}
+                            {l}
+                          </>
+                        ))}
+                      </span>
+                    </th>
+                  )}
                   <th scope="row">
                     {a.who}
                     <span class="adv__where">, strikes at the {strikes(a.zones)}</span>
@@ -323,45 +342,60 @@ const hypotheses = [
     color: var(--brass);
   }
 
-  /* Table 6: the adversaries grouped by reach. The reach heads its group
-     once, in its colour, instead of a rule over every card. It takes the
-     width of the map above it. */
+  /* Table 6: the adversaries grouped by reach. The reach runs down the left
+     of its group, once, in its colour, with a hairline that brackets the
+     rows. It takes the width of the map above it. */
   .thr__tbl {
     max-width: none;
     margin-top: 1.4rem;
   }
-  .advs th[scope='col']:first-child {
-    width: 20%;
+  .thr + .prose {
+    margin-top: 2.2rem;
+  }
+  .advs__corner {
+    width: 2.2rem;
   }
   .advs th[scope='col']:nth-child(2) {
-    width: 24%;
+    width: 19%;
   }
   .advs th[scope='col']:nth-child(3) {
-    width: 32%;
+    width: 24%;
   }
-  .advs__grp th {
-    padding-top: 1.1rem;
-    padding-bottom: 0.35rem;
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
+  .advs th[scope='col']:nth-child(4) {
+    width: 31%;
+  }
+  .advs th[scope='col']:nth-child(2),
+  .advs th[scope='row'] {
+    padding-left: 1rem;
+  }
+  .advs__reach {
+    padding: 0.6rem 0.75rem 0.6rem 0;
+    vertical-align: middle;
+    text-align: center;
+    border-right: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  }
+  .advs__reach span {
+    display: inline-block;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 0.7rem;
+    line-height: 1.35;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+    white-space: nowrap;
   }
-  .advs tbody:first-of-type .advs__grp th {
-    padding-top: 0.7rem;
+  .advs .advs__grp--strong .advs__reach {
+    color: var(--allow);
   }
-  .advs .advs__grp--strong th {
-    color: var(--allow, #6fbf8e);
-  }
-  .advs .advs__grp--bounded th {
+  .advs .advs__grp--bounded .advs__reach {
     color: var(--brass-soft);
   }
-  .advs .advs__grp--out th {
+  .advs .advs__grp--out .advs__reach {
     color: var(--text-muted);
   }
-  .advs tbody + tbody .advs__grp > * {
+  .advs tbody + tbody tr:first-child > * {
     border-top: 1px solid var(--rule-strong);
   }
-
   /* A row lights the map: pointing, focusing or tapping it. */
   .adv {
     cursor: default;
@@ -374,7 +408,7 @@ const hypotheses = [
     outline: 1px solid var(--brass-soft);
     outline-offset: -1px;
   }
-  .adv.is-pointed > * {
+  .adv.is-pointed > :not(.advs__reach) {
     background: rgba(186, 198, 217, 0.06);
   }
 
@@ -394,17 +428,29 @@ const hypotheses = [
     .thr__tbl {
       margin-top: 1rem;
     }
-    .advs th[scope='col'] {
-      width: auto;
+    .advs th[scope='row'] {
+      padding-left: 0;
     }
-    .advs__grp th,
-    .advs tbody:first-of-type .advs__grp th {
-      padding: 1.2rem 0 0.2rem;
+    .advs__reach {
+      padding: 1.1rem 0 0.35rem;
+      border-right: 0;
+      text-align: left;
     }
-    .advs tbody + tbody .advs__grp {
+    .advs__reach span {
+      writing-mode: horizontal-tb;
+      transform: none;
+    }
+    .advs__reach br {
+      display: none;
+    }
+    .advs tbody + tbody tr:first-child {
       border-top: 1px solid var(--rule-strong);
     }
+    .advs tbody + tbody tr:first-child > * {
+      border-top: 0;
+    }
   }
+
   /* A miniature of the ecosystem of figure 5, with its pieces and colours.
      It stays in view while the cards scroll under it; pointing at a card
      dims what the adversary does not reach, as each step of figure 5 does. */
@@ -477,6 +523,11 @@ const hypotheses = [
   .zs-dis {
     stroke: var(--discover);
   }
+  .zs-grp {
+    fill: none;
+    stroke: color-mix(in srgb, var(--ieee-blue-50) 55%, transparent);
+    stroke-width: 1;
+  }
   .zs-rcv {
     stroke: color-mix(in srgb, var(--sky) 45%, transparent);
   }
@@ -506,7 +557,10 @@ const hypotheses = [
   .zs.is-pointing .zs-ctx {
     opacity: 0.16;
   }
-  .zs [data-zone].is-on rect:not(.zs-rcv) {
+  .zs [data-zone].is-on .zs-grp {
+    stroke: var(--ieee-blue-50);
+  }
+  .zs [data-zone].is-on rect:not(.zs-rcv, .zs-grp) {
     stroke-width: 1.8;
   }
   .zs [data-zone].is-on .zs-rcv {
