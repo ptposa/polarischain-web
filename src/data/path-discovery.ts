@@ -232,7 +232,7 @@ export const narrowLayout: Record<string, { x: number; y: number; place: Place; 
   rootA: { x: 320, y: 140, place: 'below', status: '(traditional, 0)' },
   intC: { x: 160, y: 300, place: 'left', status: '✓ (post_quantum, 3)' },
   bridge: { x: 306, y: 298, place: 'below', status: '✕ (traditional, 0)' },
-  intB: { x: 200, y: 474, place: 'left' },
+  intB: { x: 238, y: 474, place: 'left' },
   rootB: { x: 300, y: 544, place: 'below' },
 };
 
