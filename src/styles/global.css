@@ -78,6 +78,7 @@
   --tan: var(--brass);
   /* The ink of the formulas: a toasted brown, as in the original page. */
   --ink-eq: #d2a77f;
+  --ink-eq-cited: #b98a63;
 
   /* Rules */
   --rule: rgba(186, 198, 217, 0.14);
@@ -1271,11 +1272,11 @@ a[href^='#ref-'] {
 }
 
 /* Only the symbol being defined takes the ink of the formulas. The symbols
-   the explanation cites keep the face of the formulas but the colour of the
-   text, so the eye goes to the one on the left. */
+   the explanation cites keep the face of the formulas in a darker, quieter
+   brown, so the eye goes to the one on the left. */
 .where dd .m,
 .where dd .math {
-  color: var(--text);
+  color: var(--ink-eq-cited);
 }
 
 /* On a phone the list keeps its two columns: the symbol in a narrow column
