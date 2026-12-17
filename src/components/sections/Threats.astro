@@ -67,6 +67,9 @@ const reachLabel: Record<string, string> = {
   bounded: 'Damage bounded',
   out: 'Out of scope',
 };
+// The table groups the adversaries by reach, in the order of the closing
+// paragraph: strong guarantee first, then bounded damage, then out of scope.
+const reaches = ['strong', 'bounded', 'out'];
 
 // Where each adversary strikes, in the order the ecosystem of figure 5 reads
 // from top to bottom. The cryptanalytic adversary reaches the keys of the
@@ -121,7 +124,7 @@ const hypotheses = [
 
   <div class="thr" data-thr>
   <div class="zs" hidden data-zs aria-hidden="true">
-    <p class="zs__title">Where each adversary strikes, in the ecosystem of figure 5. Point at a card, or tap it.</p>
+    <p class="zs__title">Where each adversary strikes, in the ecosystem of figure 5. Point at a row of Table 6, or tap it.</p>
 
     <svg class="svg-fig fig-wide zs__map" viewBox="0 0 960 100">
       <defs>
@@ -226,25 +229,36 @@ const hypotheses = [
       </g>
     </svg>
   </div>
-  <ul class="advs" aria-label="Adversaries considered and the reach of each one">
-    {
-      adversaries.map((a) => (
-        <li class={`adv adv--${a.reach}`} tabindex="0" data-zones={a.zones.join(' ')}>
-          <p class="adv__reach">{reachLabel[a.reach]}</p>
-          <h3 class="adv__who">{a.who}</h3>
-          <p class="adv__where">Strikes at the {strikes(a.zones)}</p>
-          <dl>
-            <dt>Can</dt>
-            <dd>{a.can}</dd>
-            <dt>Gets</dt>
-            <dd>{a.gets}</dd>
-            <dt>Cannot</dt>
-            <dd>{a.not}</dd>
-          </dl>
-        </li>
-      ))
-    }
-  </ul>
+  <div class="tbl-wrap thr__tbl">
+    <table class="tbl advs">
+      <caption><b>Table 6.</b> Against whom the guarantees hold: what each adversary can do, what it gets and what it cannot, grouped by the reach of the guarantee.</caption>
+      <thead>
+        <tr><th scope="col">Adversary</th><th scope="col">Can</th><th scope="col">Gets</th><th scope="col">Cannot</th></tr>
+      </thead>
+      {
+        reaches.map((reach) => (
+          <tbody>
+            <tr class={`advs__grp advs__grp--${reach}`}>
+              <th scope="colgroup" colspan="4">{reachLabel[reach]}</th>
+            </tr>
+            {adversaries
+              .filter((a) => a.reach === reach)
+              .map((a) => (
+                <tr class="adv" tabindex="0" data-zones={a.zones.join(' ')}>
+                  <th scope="row">
+                    {a.who}
+                    <span class="adv__where">, strikes at the {strikes(a.zones)}</span>
+                  </th>
+                  <td data-label="Can">{a.can}</td>
+                  <td data-label="Gets">{a.gets}</td>
+                  <td data-label="Cannot">{a.not}</td>
+                </tr>
+              ))}
+          </tbody>
+        ))
+      }
+    </table>
+  </div>
   </div>
 
   <div class="prose">
@@ -259,9 +273,9 @@ const hypotheses = [
 </Chapter>
 
 <script>
-  // Pointing at a card, focusing it or tapping it lights the zones of the
-  // ecosystem where that adversary strikes. Without script the strip stays
-  // hidden and each card still says it, for screen readers.
+  // Pointing at a row of Table 6, focusing it or tapping it lights the zones
+  // of the ecosystem where that adversary strikes. Without script the map
+  // stays hidden and each row still says it, for screen readers.
   const thr = document.querySelector<HTMLElement>('[data-thr]');
   if (thr) {
     const strip = thr.querySelector<HTMLElement>('[data-zs]')!;
@@ -309,78 +323,47 @@ const hypotheses = [
     color: var(--brass);
   }
 
-  /* One card per adversary: what it can do, what it gets and what it cannot. */
-  .advs {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-    gap: 1.4rem 1.6rem;
-    max-width: var(--wide);
-    margin: 2.6rem 0 0;
-    padding: 0;
-    list-style: none;
+  /* Table 6: the adversaries grouped by reach. The reach heads its group
+     once, in its colour, instead of a rule over every card. It takes the
+     width of the map above it. */
+  .thr__tbl {
+    max-width: none;
+    margin-top: 1.4rem;
   }
-  .adv {
-    margin: 0;
-    padding: 0.9rem 1rem 1rem;
-    border-top: 2px solid var(--rule-strong);
-    background: rgba(186, 198, 217, 0.03);
+  .advs th[scope='col']:first-child {
+    width: 20%;
   }
-  .adv--strong {
-    border-top-color: var(--allow, #6fbf8e);
+  .advs th[scope='col']:nth-child(2) {
+    width: 24%;
   }
-  .adv--bounded {
-    border-top-color: var(--brass-soft);
+  .advs th[scope='col']:nth-child(3) {
+    width: 32%;
   }
-  .adv--out {
-    border-top-color: var(--text-muted);
-  }
-  .adv__reach {
-    margin: 0 0 0.35rem;
-    font-family: var(--font-figure);
+  .advs__grp th {
+    padding-top: 1.1rem;
+    padding-bottom: 0.35rem;
     font-size: 0.72rem;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--text-muted);
   }
-  .adv--strong .adv__reach {
+  .advs tbody:first-of-type .advs__grp th {
+    padding-top: 0.7rem;
+  }
+  .advs .advs__grp--strong th {
     color: var(--allow, #6fbf8e);
   }
-  .adv--bounded .adv__reach {
+  .advs .advs__grp--bounded th {
     color: var(--brass-soft);
   }
-  .adv__who {
-    margin: 0 0 0.7rem;
-    font-size: 1.08rem;
-  }
-  .adv dl {
-    margin: 0;
-    font-family: var(--font-figure);
-    font-size: var(--small-size);
-    line-height: 1.45;
-  }
-  .adv dt {
-    margin-top: 0.5rem;
+  .advs .advs__grp--out th {
     color: var(--text-muted);
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
-  .adv dd {
-    margin: 0.1rem 0 0;
-    color: var(--text-soft);
+  .advs tbody + tbody .advs__grp > * {
+    border-top: 1px solid var(--rule-strong);
   }
 
-  /* Said for screen readers; the strip shows it to the eye. */
-  .adv__where {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+  /* A row lights the map: pointing, focusing or tapping it. */
   .adv {
-    position: relative;
     cursor: default;
     transition: background-color 0.25s ease;
   }
@@ -389,21 +372,45 @@ const hypotheses = [
   }
   .adv:focus-visible {
     outline: 1px solid var(--brass-soft);
-    outline-offset: 3px;
+    outline-offset: -1px;
   }
-  .adv.is-pointed {
-    background: rgba(186, 198, 217, 0.07);
+  .adv.is-pointed > * {
+    background: rgba(186, 198, 217, 0.06);
   }
 
+  /* Said for screen readers; the map shows it to the eye. */
+  .adv__where {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* On a phone each adversary is a block, as in the other tables: its name,
+     then what it can, gets and cannot, each with its label. */
+  @media (max-width: 640px) {
+    .thr__tbl {
+      margin-top: 1rem;
+    }
+    .advs th[scope='col'] {
+      width: auto;
+    }
+    .advs__grp th,
+    .advs tbody:first-of-type .advs__grp th {
+      padding: 1.2rem 0 0.2rem;
+    }
+    .advs tbody + tbody .advs__grp {
+      border-top: 1px solid var(--rule-strong);
+    }
+  }
   /* A miniature of the ecosystem of figure 5, with its pieces and colours.
      It stays in view while the cards scroll under it; pointing at a card
      dims what the adversary does not reach, as each step of figure 5 does. */
   .thr {
     max-width: var(--wide);
     margin: 2.6rem 0 0;
-  }
-  .thr .advs {
-    margin-top: 1.2rem;
   }
   .zs {
     position: sticky;
