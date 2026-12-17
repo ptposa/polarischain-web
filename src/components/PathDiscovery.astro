@@ -187,7 +187,9 @@ const nLabel = (place: string) => {
 
             if (wide) {
               const left = n.side === 'left';
-              const tx = left ? -15 : 15;
+              // The anchor has a halo of radius 13, so its labels sit further out.
+              const gap = n.id === 'rootB' ? 23 : 15;
+              const tx = left ? -gap : gap;
               const anchor = left ? 'end' : 'start';
               return (
                 <g class={nodeCls(n)} data-node={n.id} transform={`translate(${p.x} ${p.y})`}>
@@ -213,7 +215,16 @@ const nLabel = (place: string) => {
             }
 
             const lay = narrowLayout[n.id]!;
-            const l = nLabel(lay.place);
+            const l0 = nLabel(lay.place);
+            // The anchor has a halo of radius 13, so its labels sit further out.
+            const l =
+              n.id !== 'rootB'
+                ? l0
+                : lay.place === 'below'
+                  ? { ...l0, y0: l0.y0 + 8 }
+                  : lay.place === 'above'
+                    ? { ...l0, y0: l0.y0 - 8 }
+                    : { ...l0, x: l0.x + (l0.x < 0 ? -8 : 8) };
             const status = lay.status ?? n.status;
             return (
               <g class={nodeCls(n)} data-node={n.id} transform={`translate(${p.x} ${p.y})`}>
