@@ -6,6 +6,7 @@ const adversaries = [
   {
     who: 'Network, no keys',
     reach: 'strong',
+    zones: ['channel'],
     can: 'Replays public certificates and opens connections.',
     gets: 'Computation spent at the receiver.',
     not: 'Admission, because the proof of possession fails.',
@@ -13,6 +14,7 @@ const adversaries = [
   {
     who: 'Holder of a valid certificate',
     reach: 'strong',
+    zones: ['client'],
     can: 'Presents it with whatever chain it likes.',
     gets: 'Its own admission, if it is admissible.',
     not: 'Choosing the path, or widening its names or policies.',
@@ -20,6 +22,7 @@ const adversaries = [
   {
     who: 'Malicious or compromised member domain',
     reach: 'bounded',
+    zones: ['domains'],
     can: 'Issues certificates, cross-certificates, evidence and statements, and publishes them.',
     gets: 'Admission of its subjects within what others’ constraints leave open; attracting the selection with a cheap path; denials or a longer search in the receivers that reach its keys.',
     not: 'Fabricating others’ edges, escaping a constraint written in a cross-certificate issued to it, or influencing a receiver that does not reach its keys.',
@@ -27,6 +30,7 @@ const adversaries = [
   {
     who: 'Operator of the common log',
     reach: 'bounded',
+    zones: ['log'],
     can: 'Omits, delays or reorders entries, shows split views, serves an old state.',
     gets: 'Denials and, while earlier evidence is still valid, acceptance of a certificate already revoked.',
     not: 'Forging entries.',
@@ -34,6 +38,7 @@ const adversaries = [
   {
     who: 'Dishonest witnesses, up to the tolerated number',
     reach: 'strong',
+    zones: ['witnesses'],
     can: 'Cosign any checkpoint.',
     gets: 'Nothing against a reader that demands the minimum quorum.',
     not: 'Making two readers accept incompatible histories.',
@@ -41,6 +46,7 @@ const adversaries = [
   {
     who: 'Cryptanalytic',
     reach: 'bounded',
+    zones: ['domains', 'log', 'channel'],
     can: 'Signs as any key of a broken algorithm, or as a weak key.',
     gets: 'Admission through any broken node the receiver admits; forged evidence or checkpoints signed with that algorithm.',
     not: 'Anything through the nodes that the floor, the algorithm lists or the exclusions leave out.',
@@ -48,6 +54,7 @@ const adversaries = [
   {
     who: 'Insider of the receiver',
     reach: 'out',
+    zones: ['receiver'],
     can: 'Changes the policy, the anchors or the decision record.',
     gets: 'Everything.',
     not: 'Out of scope.',
@@ -60,6 +67,25 @@ const reachLabel: Record<string, string> = {
   bounded: 'Damage bounded',
   out: 'Out of scope',
 };
+
+// Where each adversary strikes, in the order the ecosystem of figure 5 reads
+// from top to bottom. The cryptanalytic adversary reaches the keys of the
+// domains, and also the signature of the log and the authentication of the
+// channel, which the floor does not cover.
+const zones = [
+  { id: 'domains', name: 'Member domains', short: 'Domains', sub: 'keys and what they publish' },
+  { id: 'log', name: 'Common log', short: 'Log', sub: 'entries and checkpoints' },
+  { id: 'witnesses', name: 'Witnesses', short: 'Witnesses', sub: 'co-sign checkpoints' },
+  { id: 'receiver', name: 'Receiver B', short: 'Receiver', sub: 'anchors, policy, decision' },
+  { id: 'channel', name: 'Channel', short: 'Channel', sub: 'the TLS handshake' },
+  { id: 'client', name: 'Client of A', short: 'Client', sub: 'its certificate and chain' },
+];
+const zoneName = (id: string) => {
+  const n = zones.find((z) => z.id === id)?.name ?? id;
+  return n.charAt(0).toLowerCase() + n.slice(1);
+};
+const strikes = (ids: string[]) =>
+  ids.length === 1 ? zoneName(ids[0]) : `${ids.slice(0, -1).map(zoneName).join(', ')} and ${zoneName(ids[ids.length - 1])}`;
 
 const hypotheses = [
   'The signature algorithms the receiver admits under the last floor of its list resist forgery.',
@@ -93,12 +119,31 @@ const hypotheses = [
     </ol>
   </div>
 
+  <div class="thr" data-thr>
+  <div class="zs" hidden data-zs aria-hidden="true">
+    <p class="zs__title">Where each adversary strikes, in the ecosystem of figure 5. Point at a card, or tap it.</p>
+    <ol class="zs__list">
+      {
+        zones.map((z) => (
+          <li class="zs__zone" data-zone={z.id}>
+            <span class="zs__name">
+              <span class="zs__long">{z.name}</span>
+              <span class="zs__short">{z.short}</span>
+            </span>
+            <span class="zs__sub">{z.sub}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
   <ul class="advs" aria-label="Adversaries considered and the reach of each one">
     {
       adversaries.map((a) => (
-        <li class={`adv adv--${a.reach}`}>
+        <li class={`adv adv--${a.reach}`} tabindex="0" data-zones={a.zones.join(' ')}>
           <p class="adv__reach">{reachLabel[a.reach]}</p>
           <h3 class="adv__who">{a.who}</h3>
+          <p class="adv__where">Strikes at the {strikes(a.zones)}</p>
           <dl>
             <dt>Can</dt>
             <dd>{a.can}</dd>
@@ -111,6 +156,7 @@ const hypotheses = [
       ))
     }
   </ul>
+  </div>
 
   <div class="prose">
     <p>
@@ -122,6 +168,40 @@ const hypotheses = [
     </p>
   </div>
 </Chapter>
+
+<script>
+  // Pointing at a card, focusing it or tapping it lights the zones of the
+  // ecosystem where that adversary strikes. Without script the strip stays
+  // hidden and each card still says it, for screen readers.
+  const thr = document.querySelector<HTMLElement>('[data-thr]');
+  if (thr) {
+    const strip = thr.querySelector<HTMLElement>('[data-zs]')!;
+    const zoneEls = Array.from(strip.querySelectorAll<HTMLElement>('[data-zone]'));
+    const cards = Array.from(thr.querySelectorAll<HTMLElement>('[data-zones]'));
+    let held: HTMLElement | null = null;
+
+    const show = (card: HTMLElement | null): void => {
+      const on = (card?.dataset.zones ?? '').split(' ');
+      zoneEls.forEach((z) => z.classList.toggle('is-on', on.includes(z.dataset.zone ?? '')));
+      cards.forEach((c) => c.classList.toggle('is-pointed', c === card));
+      strip.classList.toggle('is-pointing', card !== null);
+    };
+
+    cards.forEach((card) => {
+      card.addEventListener('mouseenter', () => show(card));
+      card.addEventListener('mouseleave', () => show(held));
+      card.addEventListener('focus', () => {
+        held = card;
+        show(card);
+      });
+      card.addEventListener('blur', () => {
+        if (held === card) held = null;
+        show(null);
+      });
+    });
+    strip.hidden = false;
+  }
+</script>
 
 <style>
   .hyp {
@@ -199,6 +279,120 @@ const hypotheses = [
   .adv dd {
     margin: 0.1rem 0 0;
     color: var(--text-soft);
+  }
+
+  /* Said for screen readers; the strip shows it to the eye. */
+  .adv__where {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .adv {
+    position: relative;
+    cursor: default;
+    transition: background-color 0.25s ease;
+  }
+  .adv:focus {
+    outline: none;
+  }
+  .adv:focus-visible {
+    outline: 1px solid var(--brass-soft);
+    outline-offset: 3px;
+  }
+  .adv.is-pointed {
+    background: rgba(186, 198, 217, 0.07);
+  }
+
+  /* The strip of the ecosystem, after the strip that opens each piece of the
+     model. It stays in view while the cards scroll under it. */
+  .thr {
+    max-width: var(--wide);
+    margin: 2.6rem 0 0;
+  }
+  .thr .advs {
+    margin-top: 1.2rem;
+  }
+  .zs {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 5;
+    padding: 0.5rem 0 0.2rem;
+    background: var(--ground);
+    font-family: var(--font-figure);
+  }
+  .zs[hidden] {
+    display: none;
+  }
+  .zs__title {
+    margin: 0 0 0.45rem;
+    font-size: var(--small-size);
+    color: var(--text-muted);
+  }
+  .zs__list {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .zs__zone {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.35rem clamp(0.5rem, 1vw, 1rem) 0.45rem;
+    border-top: 1px solid var(--rule-strong);
+    transition:
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+  .zs__name {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+  }
+  .zs__short {
+    display: none;
+  }
+  .zs__sub {
+    font-size: 0.74rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+  }
+  .zs.is-pointing .zs__zone:not(.is-on) .zs__name,
+  .zs.is-pointing .zs__zone:not(.is-on) .zs__sub {
+    color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  }
+  .zs__zone.is-on {
+    border-top: 2px solid var(--brass-soft);
+    padding-top: calc(0.35rem - 1px);
+  }
+  .zs__zone.is-on .zs__name {
+    color: var(--text);
+  }
+  .zs__zone.is-on .zs__sub {
+    color: var(--text-soft);
+  }
+
+  /* On a phone, three zones a row and only their short names. */
+  @media (max-width: 719px) {
+    .zs__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .zs__long,
+    .zs__sub {
+      display: none;
+    }
+    .zs__short {
+      display: inline;
+    }
+    .zs__name {
+      font-size: 0.78rem;
+    }
+    .zs__zone {
+      padding: 0.3rem 0.4rem 0.35rem;
+    }
   }
 
 
