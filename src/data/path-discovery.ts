@@ -86,7 +86,7 @@ export const sceneNodes: SceneNode[] = [
     domain: 'A',
     role: 'Root, not migrated',
     alg: 'ECDSA P-384',
-    status: 'not on the path',
+    status: '(traditional, 0) · off the path',
     offPath: true,
   },
   {
@@ -114,7 +114,7 @@ export const sceneNodes: SceneNode[] = [
     domain: 'federation bridge',
     role: 'Bridges A′ and B',
     alg: 'ECDSA P-384',
-    status: '✕ traditional, below τ',
+    status: '✕ (traditional, 0) below τ',
     rejected: true,
   },
   {
@@ -229,9 +229,9 @@ export const narrowLayout: Record<string, { x: number; y: number; place: Place; 
   ee: { x: 84, y: 100, place: 'below' },
   issuing: { x: 200, y: 70, place: 'right' },
   intA: { x: 200, y: 150, place: 'left' },
-  rootA: { x: 320, y: 140, place: 'below' },
+  rootA: { x: 320, y: 140, place: 'below', status: '(traditional, 0)' },
   intC: { x: 160, y: 300, place: 'left', status: '✓ (post_quantum, 3)' },
-  bridge: { x: 306, y: 298, place: 'below' },
+  bridge: { x: 306, y: 298, place: 'below', status: '✕ (traditional, 0)' },
   intB: { x: 200, y: 474, place: 'left' },
   rootB: { x: 300, y: 544, place: 'below' },
 };

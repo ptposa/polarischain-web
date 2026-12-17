@@ -20,15 +20,16 @@ type Variant = 'wide' | 'narrow';
 const variants: Variant[] = ['wide', 'narrow'];
 
 // "c_crypto" becomes c with a subscript.
-// A level such as (post_quantum, 3) takes the colour of its stage, violet or
-// yellow as everywhere on the site; the check and the floor stay in the green
-// of what is admitted.
+// A level such as (post_quantum, 3) takes the colour of its stage, red, yellow
+// or violet as everywhere on the site, and it is the only place in the figure
+// where the stage has a colour: the bands say where each key is, in neutral
+// tones. The check stays in the green of what is admitted.
 const sub = (t: string) =>
   t
     .replace(/([A-Za-zτ]{1,4})_([A-Za-z]{1,6})\b(.?)/g, (_m, a: string, b: string, c: string) =>
       `${a}<tspan dy="2" font-size="0.75em">${b}</tspan>` + (c ? `<tspan dy="-2">${c}</tspan>` : ''),
     )
-    .replace(/\((post_quantum|hybrid), (\d)\)/g, '<tspan class="pd-lv pd-lv--$1">($1, $2)</tspan>');
+    .replace(/\((post_quantum|hybrid|traditional), (\d)\)/g, '<tspan class="pd-lv pd-lv--$1">($1, $2)</tspan>');
 
 const at = (v: Variant, id: string) => {
   const n = sceneNodes.find((x) => x.id === id)!;
@@ -241,16 +242,16 @@ const nLabel = (place: string) => {
 
 <style>
   /* This artefact keeps the saturated cyan of the original page for the
-     path, which reads best on the dark ground; the receiver takes the
-     yellow of the section titles, so the page keeps one yellow. */
+     path, which reads best on the dark ground. The bands are neutral, so
+     that no position is read as a stage: the receiver is the lightest. */
   .pd {
     margin: 0;
     --pd-cyan: #00b5e2;
     --pd-cyan-50: #6dcff6;
     --pd-origin: #809dbd;
     --pd-transit: #adaebe;
-    --pd-rp: #ffd46a;
-    --pd-rp-75: #ffd46a;
+    --pd-rp: #d5dbe5;
+    --pd-rp-75: #d5dbe5;
   }
 
   .pd__head {
@@ -284,13 +285,13 @@ const nLabel = (place: string) => {
     text-transform: none;
   }
   .pd__status[data-state='eval'] {
-    color: var(--pd-rp-75);
+    color: var(--text-soft);
   }
   .pd__status[data-state='reject'] {
     color: var(--deny);
   }
   .pd__status[data-state='alt'] {
-    color: var(--text-soft);
+    color: var(--text);
   }
   .pd__status[data-state='found'] {
     color: var(--pd-cyan-50);
@@ -323,6 +324,9 @@ const nLabel = (place: string) => {
   .pd-zone__sub :global(.pd-lv--hybrid) {
     fill: var(--hybrid);
   }
+  .pd-zone__sub :global(.pd-lv--traditional) {
+    fill: var(--classical);
+  }
 
   /* Two classes, so the dashed outline of the band does not reach the tag. */
   .pd-zone .pd-zone__tag {
@@ -353,7 +357,7 @@ const nLabel = (place: string) => {
     fill: var(--pd-transit);
   }
   .pd-zone--rp rect {
-    stroke: rgba(255, 212, 106, 0.45);
+    stroke: rgba(213, 219, 229, 0.45);
   }
   .pd-zone--rp .pd-zone__title {
     fill: var(--pd-rp);
@@ -430,7 +434,7 @@ const nLabel = (place: string) => {
   }
   .pd-halo {
     fill: none;
-    stroke: rgba(255, 212, 106, 0.5);
+    stroke: rgba(213, 219, 229, 0.5);
     stroke-width: 1;
   }
 
@@ -511,6 +515,9 @@ const nLabel = (place: string) => {
   }
   .pd-s :global(.pd-lv--hybrid) {
     fill: var(--hybrid);
+  }
+  .pd-s :global(.pd-lv--traditional) {
+    fill: var(--classical);
   }
 
   .pd-node.is-off {
