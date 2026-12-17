@@ -147,10 +147,10 @@ const ORANGE = '#f0893a';
          subgraph, but only a certificate from an anchor would let it into the cone. -->
     <text x="48" y="92" class="t-label">DOMAIN M</text>
     <text x="48" y="106" class="t-tiny">B does not reach its keys</text>
-    <rect class="box-pq" x="44" y="118" width="120" height="40" />
+    <rect class="box" x="44" y="118" width="120" height="40" />
     <text x="104" y="135" text-anchor="middle">Root M</text>
     <text x="104" y="150" text-anchor="middle" class="t-tiny cn-pq-t">(post_quantum, 3)</text>
-    <rect class="box-pq" x="44" y="180" width="120" height="54" />
+    <rect class="box" x="44" y="180" width="120" height="54" />
     <text x="104" y="197" text-anchor="middle">Key K&#8242;</text>
     <text x="104" y="211" text-anchor="middle" class="t-tiny">named Intermediate A</text>
     <text x="104" y="226" text-anchor="middle" class="t-tiny cn-pq-t">(post_quantum, 3)</text>
@@ -187,6 +187,8 @@ const ORANGE = '#f0893a';
     <text x="192" y="495" class="t-tiny">subgraph of B</text>
     <rect class="box-deny" x="290" y="486" width="18" height="10" />
     <text x="314" y="495" class="t-tiny">outside the subgraph</text>
+    <rect class="box-accent" x="450" y="486" width="18" height="10" />
+    <text x="474" y="495" class="t-tiny">anchor of B</text>
     <circle class="cn-badge" cx="33" cy="508" r="7" />
     <text x="33" y="511.5" text-anchor="middle" class="t-tiny cn-badge-t">1</text>
     <text x="48" y="512" class="t-tiny">cross-certificate of B to A, whose constraints bound what hangs from it</text>
@@ -273,10 +275,10 @@ const ORANGE = '#f0893a';
 
     <text x="22" y="398" class="t-label">DOMAIN M</text>
     <text x="22" y="411" class="t-tiny">B does not reach its keys</text>
-    <rect class="box-pq" x="16" y="420" width="96" height="40" />
+    <rect class="box" x="16" y="420" width="96" height="40" />
     <text x="64" y="437" text-anchor="middle">Root M</text>
     <text x="64" y="451" text-anchor="middle" class="t-tiny cn-pq-t">(post_quantum, 3)</text>
-    <rect class="box-pq" x="128" y="420" width="100" height="54" />
+    <rect class="box" x="128" y="420" width="100" height="54" />
     <text x="178" y="437" text-anchor="middle">Key K&#8242;</text>
     <text x="178" y="451" text-anchor="middle" class="t-tiny">named Int. A</text>
     <text x="178" y="465" text-anchor="middle" class="t-tiny cn-pq-t">(post_quantum, 3)</text>
@@ -306,6 +308,8 @@ const ORANGE = '#f0893a';
     <text x="30" y="619" class="t-tiny">cone of trust of B</text>
     <rect class="box-dash" x="150" y="610" width="16" height="10" />
     <text x="172" y="619" class="t-tiny">subgraph of B</text>
+    <rect class="box-accent" x="262" y="610" width="16" height="10" />
+    <text x="284" y="619" class="t-tiny">anchor of B</text>
     <circle class="cn-badge" cx="15" cy="642" r="7" />
     <text x="15" y="645.5" text-anchor="middle" class="t-tiny cn-badge-t">1</text>
     <text x="28" y="646" class="t-tiny">cross-certificate of B to A, which bounds what hangs from it</text>
@@ -529,7 +533,8 @@ const ORANGE = '#f0893a';
     margin-bottom: 0.3rem;
     color: var(--text-muted);
   }
-  /* Post-quantum in violet, as everywhere on the site. */
+  /* Colour says where a key is, not its posture: only the level of the
+     post-quantum keys of domain M is written in violet, as everywhere on the site. */
   .svg-fig .cn-pq-t {
     fill: var(--pq);
   }
