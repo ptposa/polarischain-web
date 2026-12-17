@@ -17,7 +17,7 @@ initDive();
  */
 function italiciseVariables(): void {
   const re = /(?<![A-Za-z\u0370-\u03ff])(TP|tp|[A-Za-z]|[\u03b1-\u03c9\u2113])(?![A-Za-z\u0370-\u03ff])/g;
-  document.querySelectorAll<HTMLElement>('.eq__body, .m, .math').forEach((box) => {
+  document.querySelectorAll<HTMLElement>('.eq__body, .m, .math, .where dt').forEach((box) => {
     const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
     const nodes: Text[] = [];
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {

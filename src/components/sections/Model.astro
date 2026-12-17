@@ -21,7 +21,7 @@ const eqPolicy =
 const eqFloor =
   'ℓ(u) ⪰ τ &nbsp;⟺&nbsp; stage(u) ≥ τ<sup>stage</sup> ∧ nist_category(u) ≥ τ<sup>cat</sup>';
 const eqCost =
-  'b(e) = |pk(dst(e))| + |sig(e)| &emsp; w<sub>d</sub>(e) = b(e) + κ<sub>d</sub> · c<sub>dist</sub>(e) <br />W<sub>d</sub>(P) = Σ<sub>e ∈ P</sub> w<sub>d</sub>(e)';
+  'b(e) = |pk(dst(e))| + |sig(e)| &emsp; w<sub>d</sub>(e) = b(e) + κ<sub>d</sub> · c<sub>dist</sub>(e) <br />W<sub>d</sub>(P) = ∑<sub>e ∈ P</sub> w<sub>d</sub>(e)';
 const eqState =
   'S = ℕ<sub>∞</sub> × 𝒯 × 𝒯 × 𝒢<sub>pol</sub> × ℕ<sub>∞</sub><sup>3</sup> × 2<sup>OID</sup><br />δ : S × E → S ∪ {⊥} &emsp; fin<sub>d,t</sub> : V × S × 𝒳 → 𝒪 ∪ {⊥}';
 const eqAdm =
@@ -62,12 +62,12 @@ const sizesByStage = stages.map((st) => ({ st, rows: sizes.filter((r) => r[3] ==
 // The components of every displayed formula, one by one (see Where.astro).
 const where1 = [
   ['t', 'The instant at which the federation is looked at.'],
-  ['V', 'The keys of the certification authorities, each one a node v = ⟨dn(v), pk(v), alg(v)⟩: its distinguished name, its public key and the profile of that key. Each node also carries its domain dom(v), its cryptographic level ℓ(v) and a weak-key flag weak(v).'],
-  ['E|<sub>t</sub>', 'The CA certificates between those keys that are within their validity period at <i>t</i>, a subset of every edge <i>E</i> compiled from the material.'],
-  ['src, dst', 'Two functions E → V that give, for each certificate, the key that signs it and the key it certifies. Two certificates may join the same two keys, so the graph is a multigraph.'],
-  ['w', 'The cost of each edge as common facts, a function E → ℕ × {0, 1}: the octets that depend on the algorithm, and whether the certificate crosses an administrative boundary.'],
-  ['Φ', 'The governance constraints of each certificate, a function E → 𝒞 that gives ⟨depth, name, pol⟩: its depth budget, its name constraints and its policy extensions, composed along the path as in RFC 5280, section 6.'],
-  ['(π<sub>d</sub>, c, t)', 'The query: the policy of the receiving domain <i>d</i>, which is not part of the graph, the certificate <i>c</i> it is presented and the instant <i>t</i>.'],
+  ['V', 'The keys of the certification authorities, each one a node <span class="m">v = ⟨dn(v), pk(v), alg(v)⟩</span>: its distinguished name, its public key and the profile of that key. Each node also carries its domain <span class="m">dom(v)</span>, its cryptographic level <span class="m">ℓ(v)</span> and a weak-key flag <span class="m">weak(v)</span>.'],
+  ['E|<sub>t</sub>', 'The CA certificates between those keys that are within their validity period at <span class="m">t</span>, a subset of every edge <span class="m">E</span> compiled from the material.'],
+  ['src, dst', 'Two functions <span class="m">E → V</span> that give, for each certificate, the key that signs it and the key it certifies. Two certificates may join the same two keys, so the graph is a multigraph.'],
+  ['w', 'The cost of each edge as common facts, a function <span class="m">E → ℕ × {0, 1}</span>: the octets that depend on the algorithm, and whether the certificate crosses an administrative boundary.'],
+  ['Φ', 'The governance constraints of each certificate, a function <span class="m">E → 𝒞</span> that gives <span class="m">⟨depth, name, pol⟩</span>: its depth budget, its name constraints and its policy extensions, composed along the path as in RFC 5280, section 6.'],
+  ['(π<sub>d</sub>, c, t)', 'The query: the policy of the receiving domain <span class="m">d</span>, which is not part of the graph, the certificate <span class="m">c</span> it is presented and the instant <span class="m">t</span>.'],
 ];
 const where2 = [
   ['E', 'Every edge compiled from the snapshot of the material, whatever its validity.'],
@@ -76,80 +76,80 @@ const where2 = [
   ['t', 'The instant of the query.'],
 ];
 const where3 = [
-  ['life<sub>d</sub>(e)', 'The instants at which receiver <i>d</i> can traverse the edge <i>e</i>.'],
+  ['life<sub>d</sub>(e)', 'The instants at which receiver <span class="m">d</span> can traverse the edge <span class="m">e</span>.'],
   ['d', 'The receiving domain. Revocation depends on it, because the authority of the evidence is bound to its anchor.'],
-  ['time(e)', 'The validity period of the certificate of <i>e</i>.'],
-  ['rev<sub>d</sub>(e, t)', 'The revocation state of the certificate at <i>t</i> for the receiver: <code>revoked</code> if the applicable evidence revokes it or some evidence did so irrevocably, <code>good</code> if the applicable evidence covers <i>t</i> and holds it good, and <code>unknown</code> otherwise.'],
+  ['time(e)', 'The validity period of the certificate of <span class="m">e</span>.'],
+  ['rev<sub>d</sub>(e, t)', 'The revocation state of the certificate at <span class="m">t</span> for the receiver: <code>revoked</code> if the applicable evidence revokes it or some evidence did so irrevocably, <code>good</code> if the applicable evidence covers <span class="m">t</span> and holds it good, and <code>unknown</code> otherwise.'],
 ];
 const where4 = [
-  ['TP<sub>d</sub>', 'The trust anchor entries, each with its identifier, its key, its initial state s<sub>0</sub>(d, tp), its provenance and its validity.', 'RFC 5280, section 6.1.1 (c) to (i)'],
+  ['TP<sub>d</sub>', 'The trust anchor entries, each with its identifier, its key, its initial state <span class="m">s<sub>0</sub>(d, tp)</span>, its provenance and its validity.', 'RFC 5280, section 6.1.1 (c) to (i)'],
   ['κ<sub>d</sub>', 'The octets that crossing one administrative boundary is worth to the receiver.'],
   ['τ<sub>d</sub>', 'The ordered list of cryptographic floors, of one or more elements, from the most to the least demanding.'],
   ['A<sub>d</sub><sup>key</sup>, A<sub>d</sub><sup>sig</sup>', 'The key profiles and the signature algorithms the receiver admits.'],
   ['σ<sub>d</sub>', 'The purposes the chain must allow, such as <code class="x509">clientAuth</code>.'],
   ['L<sub>d</sub>', 'The largest number of CA certificates in a path.'],
-  ['F<sub>d</sub>', 'The freshness demanded of the log checkpoint, F<sub>d</sub><sup>cp</sup>, and of the status evidence, F<sub>d</sub><sup>ev</sup>.'],
-  ['D<sub>d</sub>', 'The keys the receiver excludes, by a canonical identifier kid(v) of the key material.'],
+  ['F<sub>d</sub>', 'The freshness demanded of the log checkpoint, <span class="m">F<sub>d</sub><sup>cp</sup></span>, and of the status evidence, <span class="m">F<sub>d</sub><sup>ev</sup></span>.'],
+  ['D<sub>d</sub>', 'The keys the receiver excludes, by a canonical identifier <span class="m">kid(v)</span> of the key material.'],
 ];
 const where5 = [
   ['u', 'A key of the path, the anchor included.'],
-  ['ℓ(u)', 'Its cryptographic level, the pair (stage(u), nist_category(u)).'],
+  ['ℓ(u)', 'Its cryptographic level, the pair <span class="m">(stage(u), nist_category(u))</span>.'],
   ['stage(u)', 'Its migration stage, ordered <code>traditional</code> &lt; <code>hybrid</code> &lt; <code>post_quantum</code>, with the names of RFC 9794.'],
   ['nist_category(u)', 'Its NIST security category, from 1 to 5, with 0 for traditional algorithms and the category of the post-quantum component for a hybrid one.'],
-  ['τ', 'A cryptographic floor, the pair (τ<sup>stage</sup>, τ<sup>cat</sup>) the receiver demands.'],
+  ['τ', 'A cryptographic floor, the pair <span class="m">(τ<sup>stage</sup>, τ<sup>cat</sup>)</span> the receiver demands.'],
   ['⪰', 'Meets the floor: both components are at least as high. The order is partial, so two levels may not be comparable.'],
 ];
 const where6 = [
   ['b(e)', 'The octets of the two parts of the certificate that depend on the algorithm.'],
-  ['|pk(dst(e))|', 'The size of the public key it certifies, that of the key <i>dst(e)</i>.'],
-  ['|sig(e)|', 'The size of the signature that closes it, made by the key <i>src(e)</i>.'],
+  ['|pk(dst(e))|', 'The size of the public key it certifies, that of the key <span class="m">dst(e)</span>.'],
+  ['|sig(e)|', 'The size of the signature that closes it, made by the key <span class="m">src(e)</span>.'],
   ['c<sub>dist</sub>(e)', '1 if the two keys belong to different administrative domains, and 0 otherwise.'],
-  ['κ<sub>d</sub>', 'The price receiver <i>d</i> puts on crossing one boundary, in octets.'],
+  ['κ<sub>d</sub>', 'The price receiver <span class="m">d</span> puts on crossing one boundary, in octets.'],
   ['w<sub>d</sub>(e)', 'The cost of the edge for the receiver, in octet-equivalents.'],
   ['P', 'A path, a sequence of edges.'],
   ['W<sub>d</sub>(P)', 'The cost of the path, the sum of the costs of its edges.'],
 ];
 const where7 = [
-  ['ℕ<sub>∞</sub>', 'The remaining depth, <code class="x509">max_path_length</code>: a natural number, or ∞ when there is no limit.'],
+  ['ℕ<sub>∞</sub>', 'The remaining depth, <code class="x509">max_path_length</code>: a natural number, or <span class="m">∞</span> when there is no limit.'],
   ['𝒯 × 𝒯', 'The permitted and the excluded name subtrees, <code class="x509">permitted_subtrees</code> and <code class="x509">excluded_subtrees</code>: two values of the same type.'],
   ['𝒢<sub>pol</sub>', 'The graph of valid policies of RFC 9618, which replaces the policy tree of RFC 5280.'],
   ['ℕ<sub>∞</sub><sup>3</sup>', 'The three policy counters, <code class="x509">explicit_policy</code>, <code class="x509">inhibit_anyPolicy</code> and <code class="x509">policy_mapping</code>.'],
   ['2<sup>OID</sup>', 'The initial set of policies the receiver accepts, any subset of the policy identifiers.'],
-  ['δ', 'The transition: from a state and an edge, the next state, or ⊥ if the edge breaks a constraint.'],
+  ['δ', 'The transition: from a state and an edge, the next state, or <span class="m">⊥</span> if the edge breaks a constraint.'],
   ['⊥', 'The failure state, which is never left.'],
-  ['fin<sub>d,t</sub>', 'The closing step at <i>t</i>, with the policy of receiver <i>d</i>: from the last key, the state reached and the presented certificate, the output of the validation, or ⊥.'],
+  ['fin<sub>d,t</sub>', 'The closing step at <span class="m">t</span>, with the policy of receiver <span class="m">d</span>: from the last key, the state reached and the presented certificate, the output of the validation, or <span class="m">⊥</span>.'],
   ['𝒳, 𝒪', 'The presented certificates and the outputs of the closing step, the valid policies restricted by the user, as RFC 9618 fixes.'],
 ];
 const where8 = [
-  ['P<sub>adm</sub>(d, c, t, τ)', 'The paths receiver <i>d</i> may accept for the presented certificate <i>c</i> at the instant <i>t</i> under the floor <i>τ</i>.'],
-  ['Paths<sub>d,τ</sub>(t)', 'The paths that start at a valid anchor entry of <i>d</i> and run over its subgraph under <i>τ</i>, each edge leaving the key the previous one reached.'],
-  ['𝒰<sub>d</sub>', 'The search universe: the simple paths, with no key repeated, of at most L<sub>d</sub> CA certificates.'],
-  ['fresh<sub>d</sub>(M, t)', 'The snapshot <i>M</i> is recent: its checkpoint is no older than F<sub>d</sub><sup>cp</sup>. It guards the whole query.'],
-  ['ℓ(pk(c)) ⪰ τ', 'The key of the presented certificate also meets the floor, with the levels of Table 4. The floor on the CA keys is already in Paths<sub>d,τ</sub>.'],
-  ['P ⊨<sub>d,c</sub> Φ', 'The path satisfies the constraints for <i>c</i>: the state never falls to ⊥ and the closing step accepts it.'],
-  ['h', 'The number of CA certificates of the path; the presented certificate is the (h + 1)-th.'],
-  ['status<sub>t</sub>(P, i)', 'The <i>i</i>-th certificate of the chain is held good at <i>t</i>, as defined by (9).'],
+  ['P<sub>adm</sub>(d, c, t, τ)', 'The paths receiver <span class="m">d</span> may accept for the presented certificate <span class="m">c</span> at the instant <span class="m">t</span> under the floor <span class="m">τ</span>.'],
+  ['Paths<sub>d,τ</sub>(t)', 'The paths that start at a valid anchor entry of <span class="m">d</span> and run over its subgraph under <span class="m">τ</span>, each edge leaving the key the previous one reached.'],
+  ['𝒰<sub>d</sub>', 'The search universe: the simple paths, with no key repeated, of at most <span class="m">L<sub>d</sub></span> CA certificates.'],
+  ['fresh<sub>d</sub>(M, t)', 'The snapshot <span class="m">M</span> is recent: its checkpoint is no older than <span class="m">F<sub>d</sub><sup>cp</sup></span>. It guards the whole query.'],
+  ['ℓ(pk(c)) ⪰ τ', 'The key of the presented certificate also meets the floor, with the levels of Table 4. The floor on the CA keys is already in <span class="m">Paths<sub>d,τ</sub></span>.'],
+  ['P ⊨<sub>d,c</sub> Φ', 'The path satisfies the constraints for <span class="m">c</span>: the state never falls to <span class="m">⊥</span> and the closing step accepts it.'],
+  ['h', 'The number of CA certificates of the path; the presented certificate is the <span class="m">(h + 1)</span>-th.'],
+  ['status<sub>t</sub>(P, i)', 'The <span class="m">i</span>-th certificate of the chain is held good at <span class="m">t</span>, as defined by (9).'],
 ];
 const where9 = [
-  ['x<sub>i</sub>', 'The <i>i</i>-th certificate of the chain (x<sub>1</sub>, …, x<sub>h+1</sub>), the certificates of the path followed by the presented one. It is issued by the key v<sub>i−1</sub>.'],
+  ['x<sub>i</sub>', 'The <span class="m">i</span>-th certificate of the chain <span class="m">(x<sub>1</sub>, …, x<sub>h+1</sub>)</span>, the certificates of the path followed by the presented one. It is issued by the key <span class="m">v<sub>i−1</sub></span>.'],
   ['exempt(x<sub>i</sub>)', 'Holds only for a presented certificate that carries <code class="x509">noRevAvail</code> and complies with RFC 9608, which forbids accompanying it with CRL distribution points or an OCSP responder and makes a certificate that does so invalid.'],
   ['i = 1', 'The first certificate, whose issuer is the anchor: the anchor entry grants it the right to sign lists.'],
   ['crl(e<sub>i−1</sub>)', 'The permission of the certificate through which the path reaches the issuing key: its <code class="x509">keyUsage</code> carries <code class="x509">cRLSign</code>, as RFC 10007 demands.'],
-  ['rev<sub>d</sub>(x<sub>i</sub>, t)', 'The revocation state for the receiver, from the list signed by the key that issued x<sub>i</sub>.'],
+  ['rev<sub>d</sub>(x<sub>i</sub>, t)', 'The revocation state for the receiver, from the list signed by the key that issued <span class="m">x<sub>i</sub></span>.'],
 ];
 const where10 = [
-  ['P*<sub>d</sub>(c)', 'The path receiver <i>d</i> selects for the certificate <i>c</i>.'],
-  ['arg min W<sub>d</sub>(P)', 'The admissible paths of least cost, under the first floor of the list that leaves any, τ<sub>d</sub><sup>j*</sup>.'],
-  ['Sel', 'The choice of a single path among them, the first in the order of the key <i>k</i>.'],
-  ['k(P)', 'The selection key, compared in order: the cost W<sub>d</sub>(P), the number of certificates <i>h</i>, the identifier of the anchor entry id<sub>tp</sub> and the identifiers id(e<sub>1</sub>), …, id(e<sub>h</sub>) of its certificates.'],
+  ['P*<sub>d</sub>(c)', 'The path receiver <span class="m">d</span> selects for the certificate <span class="m">c</span>.'],
+  ['arg min W<sub>d</sub>(P)', 'The admissible paths of least cost, under the first floor of the list that leaves any, <span class="m">τ<sub>d</sub><sup>j*</sup></span>.'],
+  ['Sel', 'The choice of a single path among them, the first in the order of the key <span class="m">k</span>.'],
+  ['k(P)', 'The selection key, compared in order: the cost <span class="m">W<sub>d</sub>(P)</span>, the number of certificates <span class="m">h</span>, the identifier of the anchor entry <span class="m">id<sub>tp</sub></span> and the identifiers <span class="m">id(e<sub>1</sub>), …, id(e<sub>h</sub>)</span> of its certificates.'],
   ['id(e)', 'The SHA-256 digest of the signed content of the certificate together with the key that signs it.'],
 ];
 const where11 = [
-  ['Cone<sub>d</sub>(M, t)', 'The cone of trust of receiver <i>d</i> over the snapshot <i>M</i> at the instant <i>t</i>.'],
+  ['Cone<sub>d</sub>(M, t)', 'The cone of trust of receiver <span class="m">d</span> over the snapshot <span class="m">M</span> at the instant <span class="m">t</span>.'],
   ['v', 'A key of the graph.'],
-  ['E<sub>d,τ<sub>d</sub><sup>r</sup></sub>|<sub>t</sub>', 'The edges of the receiver’s subgraph at <i>t</i> under the last floor of its list, τ<sub>d</sub><sup>r</sup>.'],
-  ['v<sub>tp</sub>', 'The key of the anchor entry <i>tp</i>.'],
-  ['TP<sub>d</sub>(t)', 'The anchor entries of <i>d</i> that are valid at <i>t</i>.'],
+  ['E<sub>d,τ<sub>d</sub><sup>r</sup></sub>|<sub>t</sub>', 'The edges of the receiver’s subgraph at <span class="m">t</span> under the last floor of its list, <span class="m">τ<sub>d</sub><sup>r</sup></span>.'],
+  ['v<sub>tp</sub>', 'The key of the anchor entry <span class="m">tp</span>.'],
+  ['TP<sub>d</sub>(t)', 'The anchor entries of <span class="m">d</span> that are valid at <span class="m">t</span>.'],
 ];
 
 const exEdges = [
