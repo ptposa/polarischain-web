@@ -33,15 +33,6 @@ const eqSel =
 const eqCone =
   'Cone<sub>d</sub>(M, t) = { v : a path of E<sub>d,τ<sub>d</sub><sup>r</sup></sub>|<sub>t</sub> leads from v<sub>tp</sub> to v, for some tp ∈ TP<sub>d</sub>(t) }';
 
-const graphRows = [
-  ['V', 'CA keys, v = ⟨dn, pk, alg⟩', 'Subject name, subjectPublicKeyInfo. Each key carries its domain, its level ℓ(v) and a weak-key flag.'],
-  ['E|<sub>t</sub> ⊆ E', 'Certificates between keys', 'Those within their validity period at <span class="m">t</span>. Revocation is not here: each receiver resolves it at admission.'],
-  ['src, dst', 'E → V', 'The key that signs each certificate and the key it certifies. Two certificates may join the same two keys: E is a multigraph.'],
-  ['w', 'E → ℕ × {0, 1}', 'Cost of the edge as common facts: octets that depend on the algorithm, and whether it crosses an administrative boundary.'],
-  ['Φ', 'E → 𝒞', 'Governance constraints of the certificate, ⟨depth, name, pol⟩, composed along the path as in RFC 5280, section 6.'],
-  ['π<sub>d</sub>', 'not part of the graph', 'Policy of the receiving domain <span class="m">d</span>. The graph is queried with <span class="m">(π<sub>d</sub>, c, t)</span>.'],
-];
-
 const edgeConds = [
   'The signature verifies with the key <span class="m">src(e)</span>, and the two signature algorithm fields agree (RFC 5280, 6.1.3 (a)(1) and 4.1.1.2).',
   'The issuer field matches the name of the CA that holds <span class="m">src(e)</span> (6.1.3 (a)(4)).',
@@ -50,17 +41,6 @@ const edgeConds = [
   'The two ends are different keys, so the certificate is not self-signed.',
   'It carries no critical extension that the parser cannot process (6.1.4 (o)).',
   'It does not carry <code class="x509">noRevAvail</code>, which RFC 9608 forbids in CA certificates.',
-];
-
-const policyRows = [
-  ['TP<sub>d</sub>', 'Trust anchor entries, each with its identifier, its key, its initial state s<sub>0</sub>(d, tp), its provenance and its validity.', '6.1.1 (c) to (i)'],
-  ['κ<sub>d</sub>', 'Octets that crossing one administrative boundary is worth.', 'outside the RFC'],
-  ['τ<sub>d</sub>', 'Ordered list of cryptographic floors, of one or more elements.', 'outside the RFC'],
-  ['A<sub>d</sub><sup>key</sup>, A<sub>d</sub><sup>sig</sup>', 'Key profiles and signature algorithms admitted.', 'outside the RFC'],
-  ['σ<sub>d</sub>', 'Purposes the chain must allow, such as <code class="x509">clientAuth</code>.', 'outside section 6'],
-  ['L<sub>d</sub>', 'Largest number of CA certificates in a path.', 'outside the RFC'],
-  ['F<sub>d</sub>', 'Freshness demanded of the log checkpoint and of the status evidence.', 'outside section 6'],
-  ['D<sub>d</sub>', 'Keys the receiver excludes, by a canonical identifier <span class="m">kid(v)</span> of the key material.', 'outside the RFC'],
 ];
 
 const sizes = [
