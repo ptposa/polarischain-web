@@ -1,0 +1,356 @@
+---
+// The use case of the thesis told through the transition, in three steps the
+// reader chooses (thesis, sections 3.1.3, 3.7.1 and 3.7.2). Today B admits
+// the client of A through the cross-certificate between intermediates. B then
+// raises its floor to (hybrid, 0) on a date it has announced, and the
+// traditional keys of A leave its subgraph. Finally A gives Intermediate A
+// and Issuing A new hybrid keys, which are new nodes, and Intermediate B
+// certifies the new key of Intermediate A: the route returns without B
+// touching its policy. The optional link certificate from the old key does
+// not bring it back, because it leaves a key below the floor. Domain C of the
+// earlier drawing is not in this story. Without script the figure shows the
+// first step. Every element belongs to the steps listed in its data-on.
+
+const sub = (s: string) => `<tspan baseline-shift="sub" font-size="0.75em">${s}</tspan>`;
+
+type Node = {
+  x: number;
+  y: number;
+  name: string;
+  lvl: string;
+  cls: string;
+  /** Falls out of the route when B raises its floor. */
+  fall?: boolean;
+  /** Steps in which the node exists; all of them if absent. */
+  on?: string;
+  dns?: boolean;
+};
+
+const wide = {
+  w: 150,
+  h: 40,
+  nodes: [
+    { x: 41, y: 64, name: 'Root B', lvl: '(hybrid, 3) · anchor of B', cls: 'box-hy' },
+    { x: 41, y: 144, name: 'Intermediate B', lvl: '(hybrid, 3)', cls: 'box-hy' },
+    { x: 315, y: 64, name: 'Root A', lvl: '(traditional, 0)', cls: 'box-cl' },
+    { x: 315, y: 144, name: 'Intermediate A', lvl: '(traditional, 0)', cls: 'box-cl', fall: true },
+    { x: 315, y: 224, name: 'Issuing A', lvl: '(traditional, 0)', cls: 'box-cl', fall: true },
+    { x: 315, y: 304, name: `client c${sub('A')}`, lvl: 'erp.ops.altair.example', cls: 'box-plain', fall: true, dns: true },
+    { x: 555, y: 200, name: 'Intermediate A′', lvl: '(hybrid, 3) · new key', cls: 'box-hy', on: '3' },
+    { x: 555, y: 280, name: 'Issuing A′', lvl: '(hybrid, 3) · new key', cls: 'box-hy', on: '3' },
+    { x: 555, y: 360, name: `client c′${sub('A')}`, lvl: 'erp.ops.altair.example', cls: 'box-plain', on: '3', dns: true },
+  ] as Node[],
+};
+
+const narrow = {
+  w: 104,
+  h: 40,
+  nodes: [
+    { x: 10, y: 50, name: 'Root B', lvl: '(hybrid, 3)', cls: 'box-hy' },
+    { x: 10, y: 120, name: 'Interm. B', lvl: '(hybrid, 3)', cls: 'box-hy' },
+    { x: 136, y: 50, name: 'Root A', lvl: '(traditional, 0)', cls: 'box-cl' },
+    { x: 136, y: 120, name: 'Interm. A', lvl: '(traditional, 0)', cls: 'box-cl', fall: true },
+    { x: 136, y: 206, name: 'Issuing A', lvl: '(traditional, 0)', cls: 'box-cl', fall: true },
+    { x: 136, y: 280, name: `c${sub('A')}`, lvl: 'client of A', cls: 'box-plain', fall: true },
+    { x: 264, y: 175, name: 'Interm. A′', lvl: '(hybrid, 3)', cls: 'box-hy', on: '3' },
+    { x: 264, y: 250, name: 'Issuing A′', lvl: '(hybrid, 3)', cls: 'box-hy', on: '3' },
+    { x: 264, y: 322, name: `c′${sub('A')}`, lvl: 'new certificate', cls: 'box-plain', on: '3' },
+  ] as Node[],
+};
+
+// Edges: d, and the style in each step ('' = not drawn).
+type Edge = { d: string; s: [string, string, string] };
+const E = 'edge';
+const P = 'edge-path';
+const X = 'edge-deny';
+
+const wideEdges: Edge[] = [
+  { d: 'M116 104 V142', s: [P, E, P] },
+  { d: 'M191 164 H313', s: [P, X, X] },
+  { d: 'M390 104 V142', s: [E, E, E] },
+  { d: 'M390 184 V222', s: [P, X, X] },
+  { d: 'M390 264 V302', s: [P, X, X] },
+  { d: 'M465 96 L660 198', s: ['', '', E] },
+  { d: 'M465 178 L553 206', s: ['', '', X] },
+  { d: 'M191 176 L553 230', s: ['', '', P] },
+  { d: 'M630 240 V278', s: ['', '', P] },
+  { d: 'M630 320 V358', s: ['', '', P] },
+];
+
+const narrowEdges: Edge[] = [
+  { d: 'M62 90 V118', s: [P, E, P] },
+  { d: 'M114 140 H134', s: [P, X, X] },
+  { d: 'M188 90 V118', s: [E, E, E] },
+  { d: 'M188 160 V204', s: [P, X, X] },
+  { d: 'M188 246 V278', s: [P, X, X] },
+  { d: 'M240 78 L330 173', s: ['', '', E] },
+  { d: 'M240 152 L262 185', s: ['', '', X] },
+  { d: 'M110 160 L262 205', s: ['', '', P] },
+  { d: 'M316 215 V248', s: ['', '', P] },
+  { d: 'M316 290 V320', s: ['', '', P] },
+];
+
+const marker: Record<string, string> = { [E]: 'ar', [P]: 'arp', [X]: 'ard' };
+
+// Group the steps of an edge by style, so each style is drawn once.
+const strokes = (edges: Edge[]) =>
+  edges.flatMap((e) => {
+    const by = new Map<string, string[]>();
+    e.s.forEach((st, i) => {
+      if (st) by.set(st, [...(by.get(st) ?? []), String(i + 1)]);
+    });
+    return [...by].map(([cls, on]) => ({ d: e.d, cls, on: on.join(' ') }));
+  });
+
+const views = [
+  { cls: 'fig-wide', vb: '0 0 760 444', pre: 'tw', g: wide, edges: strokes(wideEdges) },
+  { cls: 'fig-narrow', vb: '0 0 380 380', pre: 'tn', g: narrow, edges: strokes(narrowEdges) },
+];
+
+const states = [
+  {
+    v: '1',
+    label: '1 · Today',
+    out: 'Today the floor of B is (traditional, 0). The client <code class="dns">erp.ops.altair.example</code> enters by the cross-certificate that Intermediate B issued to Intermediate A, and B admits it.',
+  },
+  {
+    v: '2',
+    label: '2 · B raises its floor',
+    out: 'On a date it has announced, B raises its floor to (hybrid, 0). Intermediate A and Issuing A are traditional keys, so they leave the subgraph of B and the client is denied for that reason. No certificate has been revoked and the relation with A is intact. Govern computed this before the date, so both domains knew which clients would stop being admitted.',
+  },
+  {
+    v: '3',
+    label: '3 · A migrates',
+    out: 'A gives Intermediate A and Issuing A new hybrid keys, which are new nodes, and the client receives a new certificate from Issuing A′. The route returns when Intermediate B certifies the new key of Intermediate A, a cross-certificate that Govern checks before it is signed, and B has not touched its policy. The optional link certificate from the old key does not bring the route back, because it leaves a key below the floor. Root A is not on the route of B, so its level does not matter to B.',
+  },
+];
+---
+
+<div class="tr is-1" data-transition>
+  {
+    views.map((v) => (
+      <svg class:list={['svg-fig', v.cls, 'tr-svg']} viewBox={v.vb} role="img" aria-labelledby={`${v.pre}-t ${v.pre}-d`}>
+        <title id={`${v.pre}-t`}>The use case through the transition, in three steps</title>
+        <desc id={`${v.pre}-d`}>
+          Domain B trusts its Root B, a hybrid key, and its Intermediate B has cross-certified Intermediate A, a traditional key that certifies Issuing A, which issued the client certificate. In step one the floor of B is traditional and the route is admitted. In step two B raises its floor to hybrid and the traditional keys of A fall below it, so the client is denied. In step three A gives its intermediate and its issuing CA new hybrid keys, Intermediate B certifies the new intermediate key, and the route returns through the new keys. An optional link certificate from the old intermediate key to the new one does not count, because it leaves a key below the floor.
+        </desc>
+        <defs>
+          <marker id={`${v.pre}-ar`} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path class="arrow" d="M0 1 L10 5 L0 9 z" />
+          </marker>
+          <marker id={`${v.pre}-arp`} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path class="arrow-path" d="M0 1 L10 5 L0 9 z" />
+          </marker>
+          <marker id={`${v.pre}-ard`} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path class="arrow-deny" d="M0 1 L10 5 L0 9 z" />
+          </marker>
+        </defs>
+
+        {v.pre === 'tw' ? (
+          <>
+            <rect class="box-b" x="16" y="24" width="204" height="384" />
+            <text x="30" y="44" class="t-label">Domain B · receiver</text>
+            <rect class="box-a" x="236" y="24" width="508" height="384" />
+            <text x="250" y="44" class="t-label">Domain A</text>
+          </>
+        ) : (
+          <>
+            <rect class="box-b" x="4" y="20" width="116" height="352" />
+            <text x="10" y="36" class="t-label">B · receiver</text>
+            <rect class="box-a" x="128" y="20" width="248" height="352" />
+            <text x="136" y="36" class="t-label">Domain A</text>
+          </>
+        )}
+
+        {v.edges.map((e) => (
+          <path class={e.cls} d={e.d} data-on={e.on} marker-end={`url(#${v.pre}-${marker[e.cls]})`} />
+        ))}
+
+        {v.g.nodes.map((n) => {
+          const cx = n.x + v.g.w / 2;
+          const name = <text x={cx} y={n.y + 16} text-anchor="middle" class="t-strong tr-name" set:html={n.name} />;
+          // A DNS name is set in mono and in its own colour, as everywhere on
+          // the site; when the client falls it keeps the face and takes the red.
+          const lvl = (cls: string) => (
+            <text x={cx} y={n.y + 33} text-anchor="middle" class:list={[n.dns ? 't-mono tr-dns' : 't-tiny', cls]}>
+              {n.lvl}
+            </text>
+          );
+          return n.fall ? (
+            <g>
+              <rect class={n.cls} x={n.x} y={n.y} width={v.g.w} height={v.g.h} data-on="1" />
+              <rect class="box-deny" x={n.x} y={n.y} width={v.g.w} height={v.g.h} data-on="2 3" />
+              {name}
+              <g data-on="1">{lvl(n.dns ? 't-dns' : '')}</g>
+              <g data-on="2 3">{lvl('t-deny')}</g>
+            </g>
+          ) : (
+            <g data-on={n.on}>
+              <rect class={n.cls} x={n.x} y={n.y} width={v.g.w} height={v.g.h} />
+              {name}
+              {lvl(n.dns ? 't-dns' : '')}
+            </g>
+          );
+        })}
+
+        {v.pre === 'tw' ? (
+          <>
+            <text x="264" y="156" text-anchor="middle" class="t-tiny t-halo">cross-cert.</text>
+            <text x="276" y="213" text-anchor="middle" class="t-tiny t-path t-halo" data-on="3">new cross-cert.</text>
+            <text x="472" y="166" class="t-tiny t-deny t-halo" data-on="3">link (optional)</text>
+
+            <text x="30" y="238" class="t-tiny">floor of B</text>
+            <text x="30" y="258" class="t-strong" data-on="1" set:html={`τ${sub('B')} = (traditional, 0)`} />
+            <text x="30" y="258" class="t-strong" data-on="2 3" set:html={`τ${sub('B')} = (hybrid, 0)`} />
+            <text x="30" y="277" class="t-tiny" data-on="2 3">raised on an announced date</text>
+            <text x="30" y="310" class="t-small t-allow" data-on="1" set:html={`c${sub('A')} admitted`} />
+            <text x="30" y="310" class="t-small t-deny" data-on="2" set:html={`c${sub('A')} denied: no route`} />
+            <text x="30" y="310" class="t-small t-allow" data-on="3" set:html={`c′${sub('A')} admitted`} />
+            <text x="30" y="332" class="t-tiny" data-on="2">Govern computed it</text>
+            <text x="30" y="346" class="t-tiny" data-on="2">before the date</text>
+            <text x="30" y="332" class="t-tiny" data-on="3">Govern checked the new</text>
+            <text x="30" y="346" class="t-tiny" data-on="3">cross-certificate first</text>
+
+            <rect class="box-cl" x="16" y="424" width="16" height="10" />
+            <text x="38" y="433" class="t-tiny">traditional key</text>
+            <rect class="box-hy" x="132" y="424" width="16" height="10" />
+            <text x="154" y="433" class="t-tiny">hybrid key</text>
+            <path class="edge-path" d="M236 429 H262" />
+            <text x="268" y="433" class="t-tiny">the route B admits</text>
+            <path class="edge-deny" d="M392 429 H418" />
+            <text x="424" y="433" class="t-tiny">below the floor of B, or leaving a key below it</text>
+          </>
+        ) : (
+          <>
+            <text x="132" y="111" class="t-tiny t-halo">cross-cert.</text>
+            <text x="112" y="180" text-anchor="end" class="t-tiny t-path t-halo" data-on="3">new cross-cert.</text>
+            <text x="250" y="146" class="t-tiny t-deny t-halo" data-on="3">link</text>
+
+            <text x="10" y="226" class="t-tiny">floor of B</text>
+            <text x="10" y="244" class="t-small t-strong" data-on="1">(traditional, 0)</text>
+            <text x="10" y="244" class="t-small t-strong" data-on="2 3">(hybrid, 0)</text>
+            <text x="10" y="258" class="t-tiny" data-on="2 3">raised on a date</text>
+            <text x="10" y="288" class="t-small t-allow" data-on="1" set:html={`c${sub('A')} admitted`} />
+            <text x="10" y="288" class="t-small t-deny" data-on="2" set:html={`c${sub('A')} denied`} />
+            <text x="10" y="305" class="t-tiny t-deny" data-on="2">no route</text>
+            <text x="10" y="288" class="t-small t-allow" data-on="3" set:html={`c′${sub('A')} admitted`} />
+          </>
+        )}
+      </svg>
+    ))
+  }
+
+  <div class="tr__controls">
+    <fieldset class="tr__steps">
+      <legend>Step of the transition, choose one</legend>
+      {
+        states.map((s) => (
+          <label>
+            <input type="radio" name="tr-step" value={s.v} checked={s.v === '1'} data-tr-step data-out={s.out} /> {s.label}
+          </label>
+        ))
+      }
+    </fieldset>
+  </div>
+  <p class="tr__out" aria-live="polite" data-tr-out set:html={states[0].out} />
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-transition]');
+  if (root) {
+    const out = root.querySelector<HTMLElement>('[data-tr-out]')!;
+    const steps = Array.from(root.querySelectorAll<HTMLInputElement>('[data-tr-step]'));
+    const render = (): void => {
+      const on = steps.find((s) => s.checked) ?? steps[0];
+      const v = on.value;
+      root.classList.remove('is-1', 'is-2', 'is-3');
+      root.classList.add(`is-${v}`);
+      out.innerHTML = on.dataset.out ?? '';
+    };
+    steps.forEach((s) => s.addEventListener('change', render));
+    render();
+  }
+</script>
+
+<style>
+  .tr {
+    max-width: var(--figure);
+    margin-inline: auto;
+  }
+
+  .tr-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+  .tr-svg.fig-narrow {
+    display: none;
+    max-width: 440px;
+  }
+  @media (max-width: 719px) {
+    .tr-svg.fig-wide {
+      display: none;
+    }
+    .tr-svg.fig-narrow {
+      display: block;
+    }
+  }
+
+  /* Each element is drawn in the steps of its data-on, and fades between them. */
+  .tr [data-on] {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .tr.is-1 [data-on~='1'],
+  .tr.is-2 [data-on~='2'],
+  .tr.is-3 [data-on~='3'] {
+    opacity: 1;
+  }
+  /* An element of another step must not take the pointer or the focus. */
+  .tr [data-on] {
+    pointer-events: none;
+  }
+
+  .tr-dns {
+    font-size: 10px;
+  }
+
+  .tr__controls {
+    margin: 1.2rem auto 0;
+    font-family: var(--font-figure);
+    font-size: 0.875rem;
+    color: var(--text-soft);
+  }
+  .tr__steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .tr__steps legend {
+    padding: 0;
+    margin-bottom: 0.3rem;
+    color: var(--text-muted);
+  }
+
+  .tr__out {
+    margin: 1rem auto 0;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-figure);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--text-soft);
+  }
+  .tr__out :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--text);
+  }
+  .tr__out :global(code.dns) {
+    color: var(--dns);
+  }
+</style>

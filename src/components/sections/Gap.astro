@@ -1,4 +1,5 @@
 ---
+import { citeNum } from '../../data/references';
 import Chapter from '../Chapter.astro';
 import Figure from '../Figure.astro';
 import FigBuildValidate from '../figures/FigBuildValidate.astro';
@@ -6,34 +7,41 @@ import FigBuildValidate from '../figures/FigBuildValidate.astro';
 const questions = [
   {
     when: 'Before issuing',
-    q: 'What does a cross-certificate enable before it is signed?',
+    cap: 'govern',
+    q: 'What does a cross-certificate, or a higher floor, enable or break before it happens?',
     now: 'Constraints are audited only afterwards, when the bridge is already in production and every path it opens is live.',
+    pq: 'In the Spanish National Security Framework, systems of the high category may use legacy asymmetric mechanisms only until the end of 2027. Nobody computes beforehand which certificates of a federation fall that day.',
+    pqRef: 'CCN-STIC-807',
   },
   {
     when: 'During the handshake',
-    q: 'Which admissible path does the receiver prefer, under its own policy?',
+    cap: 'discover',
+    q: 'Which admissible path does the receiver prefer, at its own floor?',
     now: 'The vendor of each validation library decides, and it decides in the same way for every receiver that uses it.',
+    pq: 'Two receivers of the same certificate may demand different floors, so the path one of them accepts may be below the other’s.',
   },
   {
     when: 'After the decision',
-    q: 'Why was a path accepted, or why was there none?',
+    cap: 'audit',
+    q: 'Why was a path accepted, or why was there none, and at what posture?',
     now: 'A trust store says yes or no, and nothing records the reason behind either answer.',
+    pq: 'A denial because the only path is below the floor and a denial for any other reason look the same from outside.',
   },
 ];
 ---
 
-<Chapter id="gap" num="3" kicker="The gap" title="Validating a path is specified. Choosing it is not.">
+<Chapter id="gap" num="3" kicker="The gap" title="Validating a path is specified. Choosing it under your own floor, and knowing what breaks when that floor rises, is not.">
   <div class="prose">
     <p>
       RFC 5280 validates a chain in detail, but its first input is literally <em
         >“a prospective certification path”</em
-      >, so it neither searches for a path nor prefers one. RFC 4158 describes how to build paths but is only informational, and SCVP lets a client ask a server for the best path while it <strong
+      >, so it neither searches for a path nor prefers one. RFC 4158 describes how to build paths, and it proposes ordering the alternatives at each branch, discarding what can no longer meet the requirements and even searching for the best route first, but it is only informational and leaves each implementation to decide what best means <a href="#ref-RFC4158">[{citeNum('RFC4158')}]</a>. SCVP lets a client ask a server for the best path while it <strong
         >never defines what makes a path better</strong
       >.
       <span class="sn"
-        >RFC 5280 has been updated nine times since 2008, and the model follows the policy processing of RFC 9618,
-        the <code class="x509">noRevAvail</code> extension of RFC 9608 and the CRL key-usage
-        clarification of RFC 10007.</span
+        >RFC 5280 has been updated nine times since 2008, and the model follows the policy processing of RFC 9618 <a href="#ref-RFC9618">[{citeNum('RFC9618')}]</a>,
+        the <code class="x509">noRevAvail</code> extension of RFC 9608 <a href="#ref-RFC9608">[{citeNum('RFC9608')}]</a> and the CRL key-usage
+        clarification of RFC 10007 <a href="#ref-RFC10007">[{citeNum('RFC10007')}]</a>.</span
       >
     </p>
     <p>
@@ -50,15 +58,24 @@ const questions = [
     <FigBuildValidate />
   </Figure>
 
-  <p class="key">Today nobody knows what a cross-certificate enables until it has been issued and is already in use.</p>
+  <p class="key">Today nobody knows what a cross-certificate or a higher floor enables, or breaks, until it is already in use.</p>
 
   <div class="questions grid-3">
     {
-      questions.map((x, i) => (
-        <div class="rule-top">
+      questions.map((x) => (
+        <div class={`rule-top q--${x.cap}`}>
           <p class="label">{x.when}</p>
           <h3>{x.q}</h3>
           <p class="small">{x.now}</p>
+          <p class="small pq">
+            <span class="tag tag--transition">Transition</span> {x.pq}
+            {x.pqRef && (
+              <>
+                {' '}
+                <a href={`#ref-${x.pqRef}`}>[{citeNum(x.pqRef)}]</a>
+              </>
+            )}
+          </p>
         </div>
       ))
     }
@@ -80,5 +97,14 @@ const questions = [
   .questions .small {
     margin: 0;
     color: var(--text-soft);
+  }
+  /* The transition, in a lower voice inside each moment, behind the tag it
+     carries everywhere on the site. */
+  .questions .pq {
+    margin-top: 0.9rem;
+    color: var(--text-muted);
+  }
+  .questions .pq .tag {
+    margin-right: 0.3rem;
   }
 </style>

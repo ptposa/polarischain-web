@@ -16,7 +16,7 @@ const checks = [
 ];
 ---
 
-<Chapter id="laboratory" num="12" kicker="Laboratory" title="Three real PKI domains, one reproducible laboratory">
+<Chapter id="laboratory" num="13" kicker="Laboratory" title="Three real PKI domains, one reproducible laboratory">
   <div class="prose">
     <p>
       The laboratory runs three EJBCA Community Edition instances on Proxmox, each of them a PKI domain with its own
@@ -29,7 +29,7 @@ const checks = [
   </div>
 
   <div class="tbl-wrap tbl-wrap--measure"><table class="tbl domains">
-    <caption><b>Table 6.</b> Reference profile of each domain of the laboratory.</caption>
+    <caption><b>Table 7.</b> Reference profile of each domain of the laboratory.</caption>
     <thead>
       <tr>
         <th scope="col">Domain</th>
@@ -42,13 +42,13 @@ const checks = [
       {
         domains.map((r) => (
           <tr>
-            <td>
+            <td class="dom">
               <span class={`dot dot--${r.cls}`} />
               {r.d}
             </td>
-            <td data-label="Posture">{r.posture}</td>
-            <td data-label="Algorithms">{r.algs}</td>
-            <td data-label="Reference floor"><span class={`tag tag--${r.stage}`}>{r.tau}</span></td>
+            <td data-label="Posture" class="pos">{r.posture}</td>
+            <td data-label="Algorithms" class="algs">{r.algs}</td>
+            <td data-label="Reference floor" class="floor"><span class={`tag tag--${r.stage}`}>{r.tau}</span></td>
           </tr>
         ))
       }
@@ -67,7 +67,7 @@ const checks = [
   <div class="tbl-wrap tbl-wrap--measure">
     <table class="tbl">
       <caption
-        ><b>Table 7.</b> What the platform validator can do, checked before building the
+        ><b>Table 8.</b> What the platform validator can do, checked before building the
         laboratory.</caption
       >
       <thead>
@@ -91,7 +91,7 @@ const checks = [
     <p>
       The third row has a direct consequence, because every route of domain B starts at its root, which is
       composite, so on Linux the platform validator cannot give B its explicit validation. Domain B
-      has to change format, validation library or system, and that decision is open (section 13).
+      has to change format, validation library or system, and that decision is open (section 14).
     </p>
     <p>
       The evaluation measures and describes, and it claims no improvement in performance over existing validators. The selected
@@ -124,10 +124,34 @@ const checks = [
   }
 
 
-  @media (max-width: 560px) {
-    .domains th:nth-child(3),
-    .domains td:nth-child(3) {
-      display: none;
+  /* Table 7 on phones: one line with the domain and its posture, then its
+     algorithms and its floor, without repeating the column names. */
+  @media (max-width: 640px) {
+    .domains td.dom,
+    .domains td.pos {
+      display: inline;
+      width: auto;
+      padding: 0;
+    }
+    .domains td.pos {
+      padding-left: 0.35rem;
+    }
+    .domains td.algs {
+      padding-top: 0.3rem;
+    }
+    .domains td.pos::before {
+      content: '· ';
+      color: var(--text-muted);
+    }
+    .domains td.algs::before,
+    .domains td.floor::before {
+      content: none;
+    }
+    .domains td.algs {
+      color: var(--text-soft);
+    }
+    .domains td.dom {
+      color: var(--text);
     }
   }
 </style>

@@ -5,35 +5,60 @@ import Figure from '../Figure.astro';
 import FigFederationModels from '../figures/FigFederationModels.astro';
 import FigTwoPaths from '../figures/FigTwoPaths.astro';
 
-// The closest related work, and what each one leaves open for this problem.
+// The closest related work, ordered by the question each capability asks, and
+// what each one leaves open for this problem.
 const related = [
   {
+    cap: 'Discover',
     who: 'RFC 5280, section 6',
     does: 'Validates a certification path in full detail.',
     open: 'Its first input is a path that has already been built, so it neither searches nor prefers.',
-    ref: 'RFC5280',
+    refs: ['RFC5280'],
   },
   {
+    cap: 'Discover',
     who: 'RFC 4158',
     does: 'Describes how to build paths and how to sort candidates heuristically.',
     open: 'As an informational document, it gives no criterion that makes one valid path better than another.',
-    ref: 'RFC4158',
+    refs: ['RFC4158'],
   },
   {
+    cap: 'Discover',
     who: 'SCVP, RFC 5055',
     does: 'Lets a client delegate path construction and ask a server for the best path.',
     open: 'Never defines what best means, and needs a certificate that already exists.',
-    ref: 'RFC5055',
+    refs: ['RFC5055'],
   },
   {
+    cap: 'Discover',
     who: 'ARMOR and Verdict',
     does: 'Formally verified validators, whose acceptance decision is proved against a specification.',
     open: 'They verify whether a chain is acceptable, but they do not order the acceptable ones.',
-    ref: 'ARMOR2024',
-    ref2: 'Verdict2025',
+    refs: ['ARMOR2024', 'Verdict2025'],
+  },
+  {
+    cap: 'Govern',
+    who: 'F-PKI',
+    does: 'Lets each client grade how much it trusts each issuer.',
+    open: 'It says how far an issuer is trusted, not what a cross-certificate or a higher floor would enable or break before it happens.',
+    refs: ['F-PKI'],
+  },
+  {
+    cap: 'Audit',
+    who: 'Certificate Transparency',
+    does: 'Publishes every certificate that was issued in an append-only log.',
+    open: 'It records what was issued, not why a receiver accepted a path or why there was none.',
+    refs: ['RFC9162'],
+  },
+  {
+    cap: 'Transition',
+    who: 'Mixed chains, chain reduction and MTC',
+    does: 'Build chains that mix traditional and post-quantum material, or make them lighter on the wire.',
+    open: 'They build or lighten a given chain. None of them chooses between chains of different posture, with a floor for each receiver.',
+    refs: ['Paul2022', 'RFC8879', 'MTC'],
   },
 ];
----
+------
 
 <Chapter id="landscape" num="2" kicker="Where federation stands" title="Trust already crosses domains, along paths nobody chose">
   <div class="prose">
@@ -66,7 +91,57 @@ const related = [
     <FigTwoPaths />
   </Figure>
 
+  <div class="prose">
+    <p>
+      Today the two paths differ in length. Once the domains migrate they also differ in posture, and which one is valid depends on the floor of each receiver, as section 7 shows.
+    </p>
+  </div>
+
   <p class="key">If there are several paths, someone has to choose among them, and today nobody has written down how.</p>
+
+  <h3 class="sub">The post-quantum transition, domain by domain</h3>
+  <div class="prose">
+    <p>
+      The choice stops being a matter of efficiency once the domains start to migrate. NIST deprecates every quantum-vulnerable signature algorithm after 2030 and disallows it after 2035 <Fragment set:html={cite('NISTIR8547')} />, the coordinated European roadmap sets the end of 2030 for high-risk cases and warns that complex systems such as PKIs will take a long time <Fragment set:html={cite('NIS-PQC')} />, and the roadmap of Spain’s National Cryptologic Centre (in Spanish, Centro Criptológico Nacional, CCN) keeps those dates and gives priority to public key infrastructures and to identity and signature systems <Fragment set:html={cite('CCN-Roadmap')} />.
+    </p>
+    <p>
+      Each domain migrates at its own pace, and <strong>each one answers to its own authority</strong>. In 2026 three public authorities give three different answers to the same question, which certificate to accept.
+    </p>
+  </div>
+
+  <div class="tbl-wrap tbl-wrap--measure">
+    <table class="tbl authorities">
+      <caption><b>Table 1.</b> Three authorities, three floors, in December 2026.</caption>
+      <thead>
+        <tr><th scope="col">Authority</th><th scope="col">What it accepts</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Chrome <a href="#ref-CQRP">[{citeNum('CQRP')}]</a></th>
+          <td data-label="What it accepts">Bases its post-quantum root store only on Merkle tree certification authorities, and admits no X.509 certificate with post-quantum cryptography in it.</td>
+        </tr>
+        <tr>
+          <th scope="row">NSA <a href="#ref-CNSA2-FAQ">[{citeNum('CNSA2-FAQ')}]</a></th>
+          <td data-label="What it accepts">Requires ML-DSA-87 at every classification level of national security systems.</td>
+        </tr>
+        <tr>
+          <th scope="row">CCN, Spain <a href="#ref-CCN-STIC-221">[{citeNum('CCN-STIC-221')}]</a></th>
+          <td data-label="What it accepts">Authorises only categories III and V of the post-quantum signatures in the National Security Framework, and recommends hybridising ML-DSA with a classical signature.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="key">A receiver that follows the NSA and one that follows the CCN do not set the same floor, and neither can impose its own on the other.</p>
+
+  <div class="prose">
+    <p>
+      In the meantime a chain can mix traditional, hybrid and post-quantum certificates <Fragment set:html={cite('RFC9794')} />, and a single certificate can carry a composite of ML-DSA and a classical signature <Fragment set:html={cite('RFC10073')} />. The posture of a path is then set by its weakest link, and its weight grows with every link: four pairs of public key and signature take 28,876 bytes with ML-DSA-87, against some 800 with ECDSA P-384 <Fragment set:html={cite('FIPS204')} />.
+      <span class="sn"
+        ><b>Two directions</b> The web PKI is moving towards Merkle tree certificates, while federated PKIs stay with signed X.509, whose post-quantum specifications the CCN still considered immature in November 2026. For this reason a domain may accept edges proved by inclusion, but none is obliged to.</span
+      >
+    </p>
+  </div>
 
   <h3 class="sub">Related work</h3>
   <div class="prose">
@@ -74,9 +149,9 @@ const related = [
       The standards and the verified validators answer a different question from the one asked
       here, because a validator, verified or not, takes a chain and a policy and says yes or no, whereas this work
       takes a federation and a receiver and says which chains exist for a certificate, which one the
-      receiver prefers and what would change if a cross-certificate were issued. The two approaches are therefore
+      receiver prefers under its own floor and what would change if a cross-certificate were issued or the floor were raised. The two approaches are therefore
       complementary, since the path the model selects still has to pass a validator, and a verified validator
-      is a natural candidate for that final check.
+      is a natural candidate for that final check. Table 2 orders the closest work by the question it answers, and shows that it does not compete with path builders but fills the space between all of them.
       <span class="sn"
         ><b>Verdict</b> It is the closest work to this one, although the question it answers is a different one. Its policy is a first-order predicate over one chain and its path builder is specified over the paths that repeat no certificate, so the universe searched here (paths that repeat no key) is a subset of Verdict’s.</span
       >
@@ -84,25 +159,27 @@ const related = [
   </div>
 
   <div class="tbl-wrap tbl-wrap--measure">
-    <table class="tbl">
-      <caption><b>Table 1.</b> What the closest work does, and what it leaves open.</caption>
+    <table class="tbl tbl--related">
+      <caption><b>Table 2.</b> What the closest work does, and what it leaves open, by the question it answers.</caption>
       <thead>
-        <tr><th scope="col">Work</th><th scope="col">What it does</th><th scope="col">What it leaves open</th></tr>
+        <tr><th scope="col">Question</th><th scope="col">Work</th><th scope="col">What it does</th><th scope="col">What it leaves open</th></tr>
       </thead>
       <tbody>
         {
-          related.map((r) => (
-            <tr>
+          related.map((r, i) => (
+            <tr class:list={{ 'is-first': i === 0 || related[i - 1].cap !== r.cap }}>
+              <td data-label="Question" class="q"><span class={`tag tag--q q--${r.cap.toLowerCase()} tag--${r.cap.toLowerCase()}`}>{r.cap}</span></td>
               <th scope="row">
-                {r.who} <a href={`#ref-${r.ref}`}>[{citeNum(r.ref)}]</a>
-                {r.ref2 && (
+                {r.who}{' '}
+                {r.refs.map((k, i) => (
                   <>
-                    , <a href={`#ref-${r.ref2}`}>[{citeNum(r.ref2)}]</a>
+                    {i > 0 && ', '}
+                    <a href={`#ref-${k}`}>[{citeNum(k)}]</a>
                   </>
-                )}
+                ))}
               </th>
-              <td data-label="What it does">{r.does}</td>
-              <td data-label="What it leaves open">{r.open}</td>
+              <td data-label="What it does" class="does">{r.does}</td>
+              <td data-label="What it leaves open" class="open">{r.open}</td>
             </tr>
           ))
         }
@@ -110,3 +187,56 @@ const related = [
     </table>
   </div>
 </Chapter>
+
+<style>
+  /* Table 2 on phones: the question heads its group once, instead of
+     repeating on every row, and only what is left open keeps a label. */
+  @media (max-width: 640px) {
+    .tbl--related tr:not(.is-first) td.q {
+      display: none;
+    }
+    .tbl--related tr.is-first:not(:first-child) {
+      margin-top: 1.4rem;
+    }
+    .tbl--related td.q {
+      padding-bottom: 0.35rem;
+    }
+    .tbl--related td.q::before,
+    .tbl--related td.does::before {
+      content: none;
+    }
+    .tbl--related td.open::before {
+      content: 'Leaves open: ';
+    }
+    .tbl--related td.does {
+      color: var(--text-soft);
+    }
+  }
+
+  .authorities th {
+    width: 12rem;
+  }
+  /* The question as a tag, in the colour of its plane, like the stages of a
+     key elsewhere: a faint tint of its own colour, not bold. */
+  .q {
+    white-space: nowrap;
+  }
+  .tag--q {
+    font-family: var(--font-figure);
+  }
+  .q--govern {
+    color: var(--govern);
+  }
+  .q--discover {
+    color: var(--discover);
+  }
+  .q--audit {
+    color: var(--audit);
+  }
+  /* Transition takes the shared neutral tag, .tag--transition. */
+  @media (max-width: 640px) {
+    .authorities th {
+      width: 100%;
+    }
+  }
+</style>

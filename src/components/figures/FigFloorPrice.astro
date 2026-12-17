@@ -81,9 +81,22 @@ const BH = 18;
       d={`M${x(0)} ${y(11028).toFixed(1)} L${x(CROSS).toFixed(1)} ${y(11028 + 2 * CROSS).toFixed(1)} L${x(KMAX)} ${y(16289 + KMAX).toFixed(1)}`}
     />
 
-    <text class="t-small fp-lbl" x={x(8300)} y={y(16289 + 8300) + 17}>C₁</text>
-    <text class="t-small fp-lbl" x={x(8300)} y={y(18046 + 8300) - 9}>C₄</text>
-    <text class="t-small fp-lbl fp-lbl--C2" x={x(9050)} y={y(11028 + 2 * 9050) - 9}>C₂</text>
+    <text class="t-small fp-lbl fp-lbl--mid" x={x(8300)} y={y(16289 + 8300) + 17}>C₁</text>
+    <text class="t-small fp-lbl fp-lbl--mid" x={x(8300)} y={y(18046 + 8300) - 9}>C₄</text>
+    <text class="t-small fp-lbl fp-lbl--mid fp-lbl--C2" x={x(9050)} y={y(11028 + 2 * 9050) - 9}>C₂</text>
+    <!-- On a phone the type is larger and the lines closer, so the names go
+         at the end of each line, in the margin, where nothing else runs. -->
+    {
+      paths.map((p) => (
+        <text
+          class:list={['t-small fp-lbl fp-lbl--end', { 'fp-lbl--C2': p.id === 'C2' }]}
+          x={X1 + 5}
+          y={y(p.base + p.n * KMAX) + (p.id === 'C1' ? 17 : p.id === 'C4' ? 1 : 6)}
+        >
+          {p.id === 'C1' ? 'C₁' : p.id === 'C4' ? 'C₄' : 'C₂'}
+        </text>
+      ))
+    }
 
     <!-- Which path is selected on each stretch of κ -->
     <g class="fp-band fp-band--hy">
@@ -100,7 +113,7 @@ const BH = 18;
     </g>
 
     <!-- The cursor, the cost of each candidate and the gap to the runner-up -->
-    <line class="fp-cursor" x1={x(K0)} x2={x(K0)} y1={Y1} y2={BY + BH} data-fp-cursor></line>
+    <line class="fp-cursor" x1={x(K0)} x2={x(K0)} y1={Y1} y2={Y0} data-fp-cursor></line>
     <line class="fp-gap" x1={x(K0) - 9} x2={x(K0) - 9} y1="0" y2="0" data-fp-gap></line>
     <text class="t-tiny fp-gap-t t-halo" x={x(K0) - 14} y="0" text-anchor="end" data-fp-gapt></text>
     {
@@ -234,6 +247,18 @@ const BH = 18;
     .fp svg :global(text[data-odd]) {
       display: none;
     }
+    /* The line names move to the margin, and the gap is left as a bracket:
+       the sentence under the figure gives its value. */
+    .fp .fp-lbl--mid,
+    .fp .fp-gap-t {
+      display: none;
+    }
+    .fp .fp-lbl--end {
+      display: inline;
+    }
+  }
+  .fp-lbl--end {
+    display: none;
   }
 
   .fp-line {

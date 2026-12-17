@@ -1,0 +1,686 @@
+---
+// The whole ecosystem, Annex III of the thesis brought up to date (chapter 3,
+// sections 3.2.6, 3.3.1, 3.5, 3.6.6 and 3.7.3). One fixed scene: the PKIs of
+// three domains with their cross-certificates, the trust that exists without
+// PolarisChain; what each domain publishes; the common log, which carries
+// that material without interpreting it; and, inside receiver B, the sources
+// and anchors it draws from the material, the person responsible with
+// Govern, the compiler, the server with Discover and Audit.
+//
+// The reader walks the steps of the annex (0 publish, 1 govern, 2 compile,
+// 3 register, 4 load, 5 decide, 6 explain): each step lights only what acts
+// in it. A switch adds the support for Merkle Tree Certificates, which is
+// optional for every domain: an MTC CA in domain C and a cross-certificate
+// proved by inclusion, which enters the graph as a candidate edge and stays
+// in the subgraph of B only if ok_B(e) holds. Without script the figure shows
+// the whole scene with the step numbers and without the MTC support.
+// Elements carry the steps in which they act in data-s.
+---
+
+<div class="ec" data-eco data-step="all">
+  <div class="ec__controls" hidden data-ec-controls>
+    <div class="ec__steps" role="group" aria-label="Steps of the ecosystem">
+      <button type="button" data-ec-step="all" aria-pressed="true" aria-label="Whole picture"><span class="ec__long">Whole picture</span><span class="ec__short" aria-hidden="true">All</span></button>
+      <button type="button" data-ec-step="pre" aria-pressed="false" aria-label="Before"><span class="ec__long">Before</span><span class="ec__short" aria-hidden="true">Before</span></button>
+      <button type="button" data-ec-step="0" aria-pressed="false" aria-label="0 · Publish"><span class="ec__long">0 · Publish</span><span class="ec__short" aria-hidden="true">0</span></button>
+      <button type="button" data-ec-step="1" aria-pressed="false" aria-label="1 · Govern"><span class="ec__long">1 · Govern</span><span class="ec__short" aria-hidden="true">1</span></button>
+      <button type="button" data-ec-step="2" aria-pressed="false" aria-label="2 · Compile"><span class="ec__long">2 · Compile</span><span class="ec__short" aria-hidden="true">2</span></button>
+      <button type="button" data-ec-step="3" aria-pressed="false" aria-label="3 · Register"><span class="ec__long">3 · Register</span><span class="ec__short" aria-hidden="true">3</span></button>
+      <button type="button" data-ec-step="4" aria-pressed="false" aria-label="4 · Load"><span class="ec__long">4 · Load</span><span class="ec__short" aria-hidden="true">4</span></button>
+      <button type="button" data-ec-step="5" aria-pressed="false" aria-label="5 · Decide"><span class="ec__long">5 · Decide</span><span class="ec__short" aria-hidden="true">5</span></button>
+      <button type="button" data-ec-step="6" aria-pressed="false" aria-label="6 · Explain"><span class="ec__long">6 · Explain</span><span class="ec__short" aria-hidden="true">6</span></button>
+    </div>
+    <label class="ec__mtc"><input type="checkbox" data-ec-mtc /> With <span class="ec__long">Merkle Tree Certificates</span><span class="ec__short">MTC</span></label>
+  </div>
+  <p class="ec__out" aria-live="polite" data-ec-out>
+    Read the steps in order: 0 publish, 1 govern, 2 compile, 3 register, 4 load, 5 decide, 6 explain.
+  </p>
+
+  <svg class="svg-fig fig-wide ec-svg" viewBox="0 0 960 595" role="img" aria-labelledby="ec-t ec-d">
+    <title id="ec-t">The PolarisChain ecosystem: who publishes, who verifies and who decides</title>
+    <desc id="ec-d">
+      Three domains, A, B and C, each with a root and an intermediate CA. Intermediate B has cross-certified
+      Intermediate A, and Intermediate A has cross-certified Intermediate C. Every domain publishes its CA
+      certificates, the cross-certificates it issues, its trust list, its revocation status and its scope
+      in the common log, an append-only Merkle tree whose signed checkpoint fixes the snapshot M, co-signed
+      by witnesses and checked by monitors. Inside receiver B, the sources and anchors drawn from that
+      material feed the compiler; the person responsible for B sets the anchors and the policy, which are
+      never published, and uses Govern; the compiler registers a manifest in the log; the server, with
+      Discover, decides the connection of the client of A; Audit explains the decision and sends the
+      evidence back to the person responsible.
+    </desc>
+
+    <defs>
+      <marker id="ec-ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+        <path class="arrow" d="M0 1 L10 5 L0 9 z" />
+      </marker>
+    </defs>
+
+    <!-- The PKIs: the trust that exists without PolarisChain -->
+    <text x="162" y="14" text-anchor="middle" class="t-label ec-tt-k">DOMAIN A</text>
+    <text x="480" y="14" text-anchor="middle" class="t-label ec-tt-k">DOMAIN B · RECEIVER</text>
+    <text x="798" y="14" text-anchor="middle" class="t-label ec-tt-k">DOMAIN C</text>
+
+    <g data-s="pre"><rect class="ec-k" x="82" y="22" width="160" height="26" /><text x="162" y="39" text-anchor="middle">Root A</text></g>
+    <g data-s="pre 5" class="ec-route"><rect class="ec-k" x="400" y="22" width="160" height="26" /><text x="480" y="39" text-anchor="middle">Root B</text></g>
+    <g data-s="pre"><rect class="ec-k" x="718" y="22" width="160" height="26" /><text x="798" y="39" text-anchor="middle">Root C</text></g>
+
+    <path data-s="pre" class="edge ec-rel" d="M162 48 V64" marker-end="url(#ec-ar)" />
+    <path data-s="pre 5" class="edge ec-rel ec-route" d="M480 48 V64" marker-end="url(#ec-ar)" />
+    <path data-s="pre" class="edge ec-rel" d="M798 48 V64" marker-end="url(#ec-ar)" />
+
+    <g data-s="pre 1 5" class="ec-route"><rect class="ec-k" x="82" y="66" width="160" height="26" /><text x="162" y="83" text-anchor="middle">Intermediate A</text></g>
+    <g data-s="pre 1 5" class="ec-route"><rect class="ec-k" x="400" y="66" width="160" height="26" /><text x="480" y="83" text-anchor="middle">Intermediate B</text></g>
+    <g data-s="pre"><rect class="ec-k" x="718" y="66" width="160" height="26" /><text x="798" y="83" text-anchor="middle">Intermediate C</text></g>
+
+    <path data-s="pre 1 5" class="edge ec-rel ec-route ec-cross" d="M400 79 H244" marker-end="url(#ec-ar)" />
+    <text data-s="pre 1 5" x="321" y="72" text-anchor="middle" class="t-tiny t-accent t-halo">cross-certificate</text>
+    <path data-s="pre" class="edge ec-rel ec-cross" d="M162 92 V108 H760 V94" marker-end="url(#ec-ar)" />
+    <text data-s="pre" x="639" y="104" text-anchor="middle" class="t-tiny t-accent t-halo">cross-certificate</text>
+
+    <!-- MTC support, optional for every domain -->
+    <g class="ec-mtc">
+      <path data-s="pre" class="edge ec-rel" d="M878 35 H930 V106" marker-end="url(#ec-ar)" />
+      <g data-s="pre 2 4"><rect class="ec-k ec-mtc-box" x="815" y="108" width="130" height="24" /><text x="880" y="124" text-anchor="middle" class="t-small t-strong">MTC CA of C</text></g>
+      <path data-s="pre 2 4" class="edge ec-rel ec-incl" d="M815 120 H25 V79 H80" marker-end="url(#ec-ar)" />
+      <text data-s="pre 2 4" x="330" y="134" text-anchor="middle" class="t-tiny t-accent">cross-certificate proved by inclusion</text>
+    </g>
+
+    <!-- What each domain publishes -->
+    <g data-s="0">
+      <rect class="ec-mat" x="15" y="144" width="294" height="78" />
+      <text x="27" y="165.4" class="t-strong ec-tt-k">A publishes</text>
+      <circle class="ec-dot" cx="29" cy="178.8" r="1.6" />
+      <text x="37" y="182.4" class="t-small">its CA certificates</text>
+      <circle class="ec-dot" cx="29" cy="192.8" r="1.6" />
+      <text x="37" y="196.4" class="t-small">the cross-certificate A → C</text>
+      <circle class="ec-dot" cx="29" cy="206.8" r="1.6" />
+      <text x="37" y="210.4" class="t-small">trust list, CRL and OCSP, scope</text>
+    </g>
+    <g data-s="0">
+      <rect class="ec-mat" x="333" y="144" width="294" height="78" />
+      <text x="345" y="165.4" class="t-strong ec-tt-k">B publishes</text>
+      <circle class="ec-dot" cx="347" cy="178.8" r="1.6" />
+      <text x="355" y="182.4" class="t-small">its CA certificates</text>
+      <circle class="ec-dot" cx="347" cy="192.8" r="1.6" />
+      <text x="355" y="196.4" class="t-small">the cross-certificate B → A</text>
+      <circle class="ec-dot" cx="347" cy="206.8" r="1.6" />
+      <text x="355" y="210.4" class="t-small">trust list, CRL and OCSP, scope</text>
+    </g>
+    <g data-s="0">
+      <rect class="ec-mat" x="651" y="144" width="294" height="78" />
+      <text x="663" y="165.4" class="t-strong ec-tt-k">C publishes</text>
+      <circle class="ec-dot" cx="665" cy="178.8" r="1.6" />
+      <text x="673" y="182.4" class="t-small">its CA certificates</text>
+      <circle class="ec-dot" cx="665" cy="192.8" r="1.6" />
+      <text x="673" y="196.4" class="t-small ec-no-mtc">the cross-certificates it issues</text>
+      <text x="673" y="196.4" class="t-small ec-mtc">the cross-certificate C → A</text>
+      <circle class="ec-dot" cx="665" cy="206.8" r="1.6" />
+      <text x="673" y="210.4" class="t-small">trust list, CRL and OCSP, scope</text>
+    </g>
+
+    <path data-s="0" class="edge" d="M162 222 V240" marker-end="url(#ec-ar)" />
+    <path data-s="0" class="edge" d="M480 222 V240" marker-end="url(#ec-ar)" />
+    <path data-s="0" class="edge" d="M798 222 V240" marker-end="url(#ec-ar)" />
+
+    <!-- The common log -->
+    <g data-s="0 2 3">
+      <rect class="ec-log" x="15" y="242" width="930" height="65" />
+      <text x="27" y="264" class="t-title ec-tt-log">Common log of the federation</text>
+      <text x="244" y="264" class="t-tiny t-deny">carries the material without interpreting it: can omit, cannot forge</text>
+      <text x="27" y="281" class="t-small">append-only Merkle tree, as in Certificate Transparency;</text>
+      <text x="27" y="295" class="t-small">a signed checkpoint fixes the snapshot M that every domain reads</text>
+    </g>
+    <g data-s="0">
+      <rect class="ec-logi" x="686" y="250" width="128" height="49" />
+      <text x="694" y="266.2" class="t-small ec-tt-log">Witnesses</text>
+      <text x="694" y="280.2" class="t-tiny">co-sign checkpoints,</text>
+      <text x="694" y="291.2" class="t-tiny">common set per epoch</text>
+    </g>
+    <g data-s="0">
+      <rect class="ec-logi" x="822" y="250" width="115" height="49" />
+      <text x="830" y="266.2" class="t-small ec-tt-log">Monitors</text>
+      <text x="830" y="280.2" class="t-tiny">check inclusion</text>
+      <text x="830" y="291.2" class="t-tiny">and consistency</text>
+    </g>
+
+    <!-- Receiver B -->
+    <rect class="box-dash ec-rcv" x="15" y="325" width="930" height="203" />
+    <text x="39" y="329" class="t-label t-halo ec-tt-rcv">INSIDE RECEIVER B</text>
+
+    <path data-s="2" class="edge" d="M190 307 V343" marker-end="url(#ec-ar)" />
+    <g data-s="2">
+      <rect class="ec-k" x="35" y="345" width="435" height="93" />
+      <text x="47" y="367" class="t-title ec-tt-k">Sources and anchors of B</text>
+      <circle class="ec-dot" cx="49" cy="380.4" r="1.6" />
+      <text x="57" y="384" class="t-small">trust lists: vertices and candidate anchors</text>
+      <circle class="ec-dot" cx="49" cy="394.4" r="1.6" />
+      <text x="57" y="398" class="t-small">CA-to-CA certificates: edges and their Φ</text>
+      <circle class="ec-dot" cx="49" cy="408.4" r="1.6" />
+      <text x="57" y="412" class="t-small">CRL and OCSP: the status of each edge</text>
+      <circle class="ec-dot" cx="49" cy="422.4" r="1.6" />
+      <text x="57" y="426" class="t-small">anchors TP<tspan dy="3" font-size="0.75em">B</tspan><tspan dy="-3">, chosen by B among the vertices</tspan></text>
+    </g>
+    <g data-s="1 4 6" class="ec-gov">
+      <rect class="ec-b-gov" x="490" y="345" width="435" height="93" />
+      <text x="502" y="367" class="t-title ec-tt-gov">Person responsible for B</text>
+      <text x="913" y="367" text-anchor="end" class="t-label ec-tt-gov">GOVERN</text>
+      <circle class="ec-dot" cx="504" cy="380.4" r="1.6" />
+      <text x="512" y="384" class="t-small">sets the anchors TP<tspan dy="3" font-size="0.75em">B</tspan><tspan dy="-3"> and the policy π</tspan><tspan dy="3" font-size="0.75em">B</tspan><tspan dy="-3">, never published</tspan></text>
+      <circle class="ec-dot" cx="504" cy="394.4" r="1.6" />
+      <text x="512" y="398" class="t-small">asks what a cross-certificate would change before signing it</text>
+      <circle class="ec-dot" cx="504" cy="408.4" r="1.6" />
+      <text x="512" y="412" class="t-small">approves a version that admits certificates through others’ edges</text>
+      <circle class="ec-dot" cx="504" cy="422.4" r="1.6" />
+      <text x="512" y="426" class="t-small">receives the evidence of every decision</text>
+    </g>
+    <path data-s="2" class="edge" d="M176 438 V456" marker-end="url(#ec-ar)" />
+    <path data-s="4" class="edge" d="M556 438 V456" marker-end="url(#ec-ar)" />
+    <path data-s="6" class="edge" d="M782 458 V440" marker-end="url(#ec-ar)" />
+    <g data-s="2 3 4">
+      <rect class="ec-mat" x="35" y="458" width="283" height="50" />
+      <text x="47" y="479.4" class="t-strong ec-tt-k">Compiler</text>
+      <text x="47" y="496.4" class="t-small">the same G|t for every domain</text>
+    </g>
+    <path data-s="4" class="edge" d="M318 483 H336" marker-end="url(#ec-ar)" />
+    <g data-s="4 5 6">
+      <rect class="ec-b-dis" x="338" y="458" width="283" height="50" />
+      <text x="350" y="479.4" class="t-strong ec-tt-dis">Server of B</text>
+      <text x="609" y="479.4" text-anchor="end" class="t-label ec-tt-dis">DISCOVER</text>
+      <text x="350" y="496.4" class="t-small">PEP and PDP, no network in the handshake</text>
+    </g>
+    <path data-s="6" class="edge" d="M621 483 H639" marker-end="url(#ec-ar)" />
+    <g data-s="6">
+      <rect class="ec-b-aud" x="641" y="458" width="284" height="50" />
+      <text x="653" y="479.4" class="t-strong ec-tt-aud">Evidence</text>
+      <text x="913" y="479.4" text-anchor="end" class="t-label ec-tt-aud">AUDIT</text>
+      <text x="653" y="496.4" class="t-small">seven outcomes, and the signal</text>
+    </g>
+    <path data-s="3" class="edge" d="M35 483 H25 V309" marker-end="url(#ec-ar)" />
+
+    <!-- The client of A, outside B -->
+    <path data-s="5" class="edge ec-route" d="M480 542 V511" marker-end="url(#ec-ar)" />
+    <g data-s="5">
+      <rect class="ec-k" x="380" y="544" width="200" height="47" />
+      <text x="480" y="565.4" text-anchor="middle" class="ec-tt-k">Client of A</text>
+      <text x="480" y="579.4" text-anchor="middle" class="t-tiny">standard TLS, no PolarisChain agent</text>
+    </g>
+
+    <!-- Step numbers, as in the annex -->
+    <g class="ec-badge" data-s="0"><circle cx="496" cy="232" r="8" /><text x="496" y="235.5" text-anchor="middle">0</text></g>
+    <g class="ec-badge" data-s="1"><circle cx="490" cy="345" r="8" /><text x="490" y="348.5" text-anchor="middle">1</text></g>
+    <g class="ec-badge" data-s="2"><circle cx="206" cy="336" r="8" /><text x="206" y="339.5" text-anchor="middle">2</text></g>
+    <g class="ec-badge" data-s="3"><circle cx="25" cy="391" r="8" /><text x="25" y="394.5" text-anchor="middle">3</text></g>
+    <g class="ec-badge" data-s="4"><circle cx="572" cy="448" r="8" /><text x="572" y="451.5" text-anchor="middle">4</text></g>
+    <g class="ec-badge" data-s="5"><circle cx="496" cy="536" r="8" /><text x="496" y="539.5" text-anchor="middle">5</text></g>
+    <g class="ec-badge" data-s="6"><circle cx="798" cy="448" r="8" /><text x="798" y="451.5" text-anchor="middle">6</text></g>
+  </svg>
+
+  <svg class="svg-fig fig-narrow ec-svg" viewBox="0 0 380 620" role="img" aria-labelledby="ecn-t">
+    <title id="ecn-t">The PolarisChain ecosystem: who publishes, who verifies and who decides</title>
+
+    <defs>
+      <marker id="ecn-ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+        <path class="arrow" d="M0 1 L10 5 L0 9 z" />
+      </marker>
+    </defs>
+
+    <text x="65" y="14" text-anchor="middle" class="t-label ec-tt-k">DOMAIN A</text>
+    <text x="190" y="14" text-anchor="middle" class="t-label ec-tt-k">B · RECEIVER</text>
+    <text x="315" y="14" text-anchor="middle" class="t-label ec-tt-k">DOMAIN C</text>
+
+    <g data-s="pre"><rect class="ec-k" x="20" y="18" width="90" height="22" /><text x="65" y="33" text-anchor="middle" class="t-small t-strong">Root A</text></g>
+    <g data-s="pre 5" class="ec-route"><rect class="ec-k" x="145" y="18" width="90" height="22" /><text x="190" y="33" text-anchor="middle" class="t-small t-strong">Root B</text></g>
+    <g data-s="pre"><rect class="ec-k" x="270" y="18" width="90" height="22" /><text x="315" y="33" text-anchor="middle" class="t-small t-strong">Root C</text></g>
+
+    <path data-s="pre" class="edge ec-rel" d="M65 40 V56" marker-end="url(#ecn-ar)" />
+    <path data-s="pre 5" class="edge ec-rel ec-route" d="M190 40 V56" marker-end="url(#ecn-ar)" />
+    <path data-s="pre" class="edge ec-rel" d="M315 40 V56" marker-end="url(#ecn-ar)" />
+
+    <g data-s="pre 1 5" class="ec-route"><rect class="ec-k" x="20" y="58" width="90" height="24" /><text x="65" y="74" text-anchor="middle" class="t-small t-strong">Intermediate A</text></g>
+    <g data-s="pre 1 5" class="ec-route"><rect class="ec-k" x="145" y="58" width="90" height="24" /><text x="190" y="74" text-anchor="middle" class="t-small t-strong">Intermediate B</text></g>
+    <g data-s="pre"><rect class="ec-k" x="270" y="58" width="90" height="24" /><text x="315" y="74" text-anchor="middle" class="t-small t-strong">Intermediate C</text></g>
+
+    <path data-s="pre 1 5" class="edge ec-rel ec-route ec-cross" d="M145 70 H112" marker-end="url(#ecn-ar)" />
+    <path data-s="pre" class="edge ec-rel ec-cross" d="M65 82 V98 H315 V84" marker-end="url(#ecn-ar)" />
+
+    <g class="ec-mtc">
+      <path data-s="pre" class="edge ec-rel" d="M360 29 H372 V114 H354" marker-end="url(#ecn-ar)" />
+      <g data-s="pre 2 4"><rect class="ec-k ec-mtc-box" x="270" y="104" width="82" height="20" /><text x="311" y="118" text-anchor="middle" class="t-small t-strong">MTC CA of C</text></g>
+      <path data-s="pre 2 4" class="edge ec-rel ec-incl" d="M270 114 H40 V84" marker-end="url(#ecn-ar)" />
+    </g>
+
+    <text data-s="pre" x="16" y="140" class="t-tiny t-accent">Arrows between domains are cross-certificates<tspan class="ec-mtc">; dotted, by inclusion</tspan></text>
+
+    <g data-s="0">
+      <rect class="ec-mat" x="16" y="150" width="348" height="64" />
+      <text x="28" y="171.4" class="t-strong ec-tt-k">Every domain publishes, B included</text>
+      <circle class="ec-dot" cx="30" cy="184.8" r="1.6" />
+      <text x="38" y="188.4" class="t-small">CA certificates</text>
+      <circle class="ec-dot" cx="200" cy="184.8" r="1.6" />
+      <text x="208" y="188.4" class="t-small">cross-certificates</text>
+      <circle class="ec-dot" cx="30" cy="198.8" r="1.6" />
+      <text x="38" y="202.4" class="t-small">trust list, CRL, OCSP</text>
+      <circle class="ec-dot" cx="200" cy="198.8" r="1.6" />
+      <text x="208" y="202.4" class="t-small">scope declaration</text>
+    </g>
+    <path data-s="0" class="edge" d="M190 214 V230" marker-end="url(#ecn-ar)" />
+    <g data-s="0 2 3">
+      <rect class="ec-log" x="16" y="232" width="348" height="65" />
+      <text x="28" y="254" class="t-title ec-tt-log">Common log of the federation</text>
+      <text x="352" y="254" text-anchor="end" class="t-tiny t-deny">can omit, never forge</text>
+      <text x="28" y="271" class="t-small">append-only Merkle tree; a signed checkpoint fixes M</text>
+    </g>
+    <text data-s="0" x="28" y="285" class="t-small ec-tt-log">witnesses co-sign it, monitors check it</text>
+
+    <rect class="box-dash ec-rcv" x="16" y="313" width="348" height="257" />
+    <text x="160" y="317" class="t-label t-halo ec-tt-rcv">INSIDE RECEIVER B</text>
+    <path data-s="2" class="edge" d="M106 297 V325" marker-end="url(#ecn-ar)" />
+    <g data-s="2">
+      <rect class="ec-k" x="30" y="327" width="152" height="91" />
+      <text x="42" y="347.2" class="t-small t-strong ec-tt-k">Sources and anchors</text>
+      <circle class="ec-dot" cx="44" cy="360.6" r="1.6" />
+      <text x="52" y="364.2" class="t-small">trust lists</text>
+      <circle class="ec-dot" cx="44" cy="374.6" r="1.6" />
+      <text x="52" y="378.2" class="t-small">CA-to-CA certificates</text>
+      <circle class="ec-dot" cx="44" cy="388.6" r="1.6" />
+      <text x="52" y="392.2" class="t-small">CRL and OCSP</text>
+      <circle class="ec-dot" cx="44" cy="402.6" r="1.6" />
+      <text x="52" y="406.2" class="t-small">anchors TP<tspan dy="3" font-size="0.75em">B</tspan><tspan dy="-3"></tspan></text>
+    </g>
+    <g data-s="1 4 6" class="ec-gov">
+      <rect class="ec-b-gov" x="198" y="327" width="152" height="91" />
+      <text x="210" y="347.2" class="t-small t-strong ec-tt-gov">Responsible for B</text>
+      <text x="338" y="331" text-anchor="end" class="t-label t-halo ec-tt-gov">GOVERN</text>
+      <circle class="ec-dot" cx="212" cy="360.6" r="1.6" />
+      <text x="220" y="364.2" class="t-small">sets TP<tspan dy="3" font-size="0.75em">B</tspan><tspan dy="-3"> and π</tspan><tspan dy="3" font-size="0.75em">B</tspan><tspan dy="-3"></tspan></text>
+      <circle class="ec-dot" cx="212" cy="374.6" r="1.6" />
+      <text x="220" y="378.2" class="t-small">asks before signing</text>
+      <circle class="ec-dot" cx="212" cy="388.6" r="1.6" />
+      <text x="220" y="392.2" class="t-small">approves activation</text>
+      <circle class="ec-dot" cx="212" cy="402.6" r="1.6" />
+      <text x="220" y="406.2" class="t-small">receives the evidence</text>
+    </g>
+    <path data-s="2" class="edge" d="M106 418 V436" marker-end="url(#ecn-ar)" />
+    <path data-s="4" class="edge" d="M206 418 V428 H190 V505" marker-end="url(#ecn-ar)" />
+    <path data-s="6" class="edge" d="M240 438 V420" marker-end="url(#ecn-ar)" />
+    <g data-s="2 3 4">
+      <rect class="ec-mat" x="30" y="438" width="152" height="49" />
+      <text x="42" y="458.2" class="t-small t-strong ec-tt-k">Compiler</text>
+      <text x="42" y="475.2" class="t-small">the same G|t for all</text>
+    </g>
+    <g data-s="6">
+      <rect class="ec-b-aud" x="198" y="438" width="152" height="49" />
+      <text x="210" y="458.2" class="t-small t-strong ec-tt-aud">Evidence</text>
+      <text x="338" y="442" text-anchor="end" class="t-label t-halo ec-tt-aud">AUDIT</text>
+      <text x="210" y="475.2" class="t-small">seven outcomes, signal</text>
+    </g>
+    <path data-s="4" class="edge" d="M106 487 V505" marker-end="url(#ecn-ar)" />
+    <path data-s="6" class="edge" d="M240 507 V489" marker-end="url(#ecn-ar)" />
+    <g data-s="4 5 6">
+      <rect class="ec-b-dis" x="30" y="507" width="320" height="49" />
+      <text x="42" y="527.2" class="t-small t-strong ec-tt-dis">Server of B</text>
+      <text x="338" y="511" text-anchor="end" class="t-label t-halo ec-tt-dis">DISCOVER</text>
+      <text x="42" y="544.2" class="t-small">PEP and PDP, no network in the handshake</text>
+    </g>
+    <path data-s="3" class="edge" d="M30 462 H23 V299" marker-end="url(#ecn-ar)" />
+    <path data-s="5" class="edge ec-route" d="M190 582 V558" marker-end="url(#ecn-ar)" />
+    <g data-s="5">
+      <rect class="ec-k" x="100" y="584" width="180" height="32" />
+      <text x="190" y="604.2" text-anchor="middle" class="t-small"><tspan class="t-strong ec-tt-k">Client of A</tspan> · standard TLS</text>
+    </g>
+
+    <g class="ec-badge" data-s="0"><circle cx="206" cy="223" r="8" /><text x="206" y="226.5" text-anchor="middle">0</text></g>
+    <g class="ec-badge" data-s="1"><circle cx="198" cy="327" r="8" /><text x="198" y="330.5" text-anchor="middle">1</text></g>
+    <g class="ec-badge" data-s="2"><circle cx="122" cy="313" r="8" /><text x="122" y="316.5" text-anchor="middle">2</text></g>
+    <g class="ec-badge" data-s="3"><circle cx="23" cy="382" r="8" /><text x="23" y="385.5" text-anchor="middle">3</text></g>
+    <g class="ec-badge" data-s="4"><circle cx="122" cy="497" r="8" /><text x="122" y="500.5" text-anchor="middle">4</text></g>
+    <g class="ec-badge" data-s="5"><circle cx="206" cy="570" r="8" /><text x="206" y="573.5" text-anchor="middle">5</text></g>
+    <g class="ec-badge" data-s="6"><circle cx="256" cy="428" r="8" /><text x="256" y="431.5" text-anchor="middle">6</text></g>
+  </svg>
+
+</div>
+
+<script>
+  const CAPTIONS: Record<string, { base: string; mtc?: string }> = {
+    all: {
+      base: 'Every domain publishes, the common log carries what they publish, and each receiver draws its own graph and decides with its own anchors and policy. Choose a step to follow the material.',
+      mtc: ' The MTC support is optional for every domain, and a domain that does not use it changes nothing.',
+    },
+    pre: {
+      base: 'The trust already exists without PolarisChain. Each domain keeps its own hierarchy, and every arrow between domains is a cross-certificate, drawn from the key that signs it to the key it certifies: Intermediate B certifies Intermediate A, and Intermediate A certifies Intermediate C.',
+      mtc: ' Domain C has also added an MTC CA, certified by its root, whose key signs no tbsCertificate, only the checkpoints of its log: its cross-certificate to Intermediate A is proved by inclusion in the issuance log of C, which stays private.',
+    },
+    '0': {
+      base: 'Every domain, B included, publishes in the common log its CA certificates, the cross-certificates it issues, its trust list, its CRLs and OCSP responses, and a signed declaration of its scope. The log orders the entries and fixes them under a signed checkpoint that witnesses co-sign and monitors check. It carries the material without interpreting it: it can omit an entry, but not forge one.',
+      mtc: ' A cross-certificate proved by inclusion is published like any other, with the summaries of the issuance log that check its proof; the entries of that log never leave C.',
+    },
+    '1': {
+      base: 'Before signing the cross-certificate to Intermediate A, the person responsible for B asks Govern what would change: which client certificates would become acceptable, and up to what bound. B also sets its anchors and its policy, and neither is ever published.',
+    },
+    '2': {
+      base: 'B reads the snapshot M up to a signed checkpoint and verifies it. The trust lists bring the vertices and the candidate anchors, the CA-to-CA certificates bring the edges with their constraints Φ, and the CRLs and OCSP responses bring their status. Compiling the same M, every domain obtains the same graph G|t.',
+      mtc: ' The cross-certificate proved by inclusion enters the graph only as a candidate edge, because whether its proof verifies depends on the configuration of each receiver.',
+    },
+    '3': {
+      base: 'B registers in the common log the manifest of the version it activates. The manifest cites M and the instant, with the hashes of the graph, of the policy and of the artefact: a commitment to the policy that does not reveal it.',
+    },
+    '4': {
+      base: 'Before activating, Govern sets apart the certificates that would become admissible through edges that B did not issue, and the activation waits for the person responsible to approve it; a change that can only remove paths, such as a revocation, is activated at once. The server checks the version and loads the graph and the policy of B into memory, from where it decides without network.',
+      mtc: ' With its policy B keeps its own subgraph, and a candidate edge stays in it only if ok_B(e) holds: its proof reaches a subtree co-signed, or a landmark trusted, under the MTC configuration C_B.',
+    },
+    '5': {
+      base: 'The client of A presents its certificate, which hangs from Intermediate A. Discover selects the route Root B → Intermediate B → Intermediate A, the validator checks it with a standard validation library and the PEP applies the verdict. If any check is missing, the connection is denied: the design fails closed.',
+    },
+    '6': {
+      base: 'Audit classifies the decision in the first of seven outcomes whose condition holds, keeps what is needed to reproduce it, and notes every CA certificate presented in the handshake that is not in the graph. Govern does not act here: the evidence goes back to the person responsible for B, who brings it to the next question of step 1.',
+      mtc: ' That signal is the most direct way to find a cross-certificate that its issuer did not publish, signed or proved by inclusion: it never enters a route.',
+    },
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-eco]');
+  if (root) {
+    const controls = root.querySelector<HTMLElement>('[data-ec-controls]')!;
+    const out = root.querySelector<HTMLElement>('[data-ec-out]')!;
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ec-step]'));
+    const mtc = root.querySelector<HTMLInputElement>('[data-ec-mtc]')!;
+    const actors = Array.from(root.querySelectorAll<SVGElement>('[data-s]'));
+    let step = 'all';
+
+    const render = (): void => {
+      root.dataset.step = step;
+      root.classList.toggle('is-mtc', mtc.checked);
+      actors.forEach((el) => {
+        const steps = (el.dataset.s ?? '').split(' ');
+        el.classList.toggle('is-on', step === 'all' || steps.includes(step));
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ecStep === step)));
+      const c = CAPTIONS[step];
+      const name = document.createElement('strong');
+      name.className = 'ec__name';
+      name.textContent = `${buttons.find((x) => x.dataset.ecStep === step)?.getAttribute('aria-label') ?? ''}. `;
+      out.replaceChildren(name, c.base + (mtc.checked && c.mtc ? c.mtc : ''));
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        step = b.dataset.ecStep ?? 'all';
+        render();
+      }),
+    );
+    mtc.addEventListener('change', render);
+    controls.hidden = false;
+    render();
+  }
+</script>
+
+<style>
+  .ec {
+    max-width: 62rem;
+    margin-inline: auto;
+  }
+
+  .ec-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+  .ec-svg.fig-wide {
+    max-width: 59rem;
+  }
+  .ec-svg.fig-narrow {
+    display: none;
+    max-width: 440px;
+  }
+  @media (max-width: 719px) {
+    .ec-svg.fig-wide {
+      display: none;
+    }
+    .ec-svg.fig-narrow {
+      display: block;
+    }
+  }
+
+  /* The MTC support appears only with the switch. */
+  .ec-mtc {
+    display: none;
+  }
+  .ec.is-mtc .ec-mtc {
+    display: inline;
+  }
+  .ec.is-mtc .ec-no-mtc {
+    display: none;
+  }
+  .ec-incl {
+    stroke-dasharray: 2 3;
+  }
+
+  /* Colour by role, from the palette of the site: IEEE blue for the
+     certification material (keys, what is published, the sources of B),
+     teal for the common log, and the colours the site already gives to
+     Govern, Discover and Audit. No fills: only the coloured border on the
+     ground of the page, which still hides the lines behind a box. */
+  .ec-k,
+  .ec-mat,
+  .ec-log,
+  .ec-logi,
+  .ec-b-gov,
+  .ec-b-dis,
+  .ec-b-aud {
+    stroke-width: 1;
+  }
+  .ec-k {
+    fill: var(--ground);
+    stroke: var(--ieee-blue-50);
+  }
+  .ec-mat {
+    fill: var(--ground);
+    stroke: color-mix(in srgb, var(--ieee-blue-50) 70%, transparent);
+  }
+  .ec-log {
+    fill: var(--ground);
+    stroke: var(--ieee-teal);
+    stroke-width: 1.2;
+  }
+  .ec-logi {
+    fill: var(--ground);
+    stroke: color-mix(in srgb, var(--ieee-teal) 75%, transparent);
+  }
+  .ec-b-gov {
+    fill: var(--ground);
+    stroke: var(--govern);
+  }
+  .ec-b-dis {
+    fill: var(--ground);
+    stroke: var(--discover);
+  }
+  .ec-b-aud {
+    fill: var(--ground);
+    stroke: var(--audit);
+  }
+  .ec-rcv {
+    stroke: color-mix(in srgb, var(--sky) 45%, transparent);
+  }
+  .ec-mtc-box {
+    stroke-dasharray: 3 3;
+  }
+
+  .svg-fig .ec-tt-k {
+    fill: var(--ieee-blue-25);
+  }
+  .svg-fig .ec-tt-log {
+    fill: var(--ieee-teal-50);
+  }
+  .svg-fig .ec-tt-gov {
+    fill: var(--govern);
+  }
+  .svg-fig .ec-tt-dis {
+    fill: var(--discover);
+  }
+  .svg-fig .ec-tt-aud {
+    fill: var(--audit);
+  }
+  .svg-fig .ec-tt-rcv {
+    fill: var(--sky);
+  }
+
+  /* Cross-certificates in brass, as in the use case. */
+  .ec-cross,
+  .ec-incl {
+    stroke: var(--brass-soft);
+  }
+
+  .ec-dot {
+    fill: var(--fig-muted);
+  }
+
+  .ec-badge circle {
+    fill: var(--ground);
+    stroke: var(--accent);
+    stroke-width: 1;
+  }
+  .ec-badge text {
+    font-size: 10.5px;
+    fill: var(--accent);
+  }
+
+  /* A step lights what acts in it and dims the rest. */
+  [data-s] {
+    transition: opacity 0.35s ease;
+  }
+  .ec:not([data-step='all']) [data-s]:not(.is-on) {
+    opacity: 0.16;
+  }
+  .ec:not([data-step='all']) path.edge.is-on {
+    stroke: var(--text-soft);
+  }
+  .ec:not([data-step='all']) path.edge.ec-cross.is-on {
+    stroke: var(--brass-soft);
+  }
+
+  /* Step 5: the selected route, in the colour of the path. */
+  .ec[data-step='5'] .ec-route rect {
+    stroke: var(--path);
+    stroke-width: 1.2;
+  }
+  .ec[data-step='5'] path.edge.ec-route.is-on,
+  .ec[data-step='5'] path.edge.ec-cross.ec-route.is-on {
+    stroke: var(--path);
+    stroke-width: 1.6;
+  }
+
+  /* Step 6: the person responsible only receives the evidence. */
+  .ec[data-step='6'] .ec-gov rect {
+    stroke-dasharray: 4 3;
+  }
+
+  /* Only what travels moves: the material and, in step 5, the route. The
+     certification relations stay still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ec:not([data-step='all']) path.edge.is-on:not(.ec-rel),
+    .ec[data-step='5'] path.ec-route.is-on {
+      stroke-dasharray: 5 4;
+      animation: flow 1.1s linear infinite;
+    }
+  }
+
+  .ec__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.4rem;
+    max-width: 62rem;
+    margin: 0 auto 0.6rem;
+    font-family: var(--font-figure);
+    font-size: 0.8125rem;
+    color: var(--text-soft);
+  }
+  .ec__controls[hidden] {
+    display: none;
+  }
+  .ec__steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .ec__steps button {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--text-soft);
+    font: inherit;
+    cursor: pointer;
+  }
+  .ec__steps button:hover {
+    border-color: var(--fig-stroke);
+    color: var(--text);
+  }
+  .ec__steps button[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .ec__mtc {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+  }
+
+  .ec__short,
+  .ec__out :global(.ec__name) {
+    display: none;
+  }
+
+  /* On a phone the figure must fit one screen: the steps go by number in a
+     single row, and the explanation of each step follows the drawing. */
+  @media (max-width: 719px) {
+    .ec {
+      display: flex;
+      flex-direction: column;
+    }
+    .ec__controls {
+      gap: 0.4rem 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .ec__steps {
+      gap: 0.25rem;
+    }
+    .ec__steps button {
+      min-width: 1.9rem;
+      padding: 0.2rem 0.4rem;
+    }
+    .ec__long {
+      display: none;
+    }
+    .ec__short {
+      display: inline;
+    }
+    .ec__out :global(.ec__name) {
+      display: inline;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .ec .ec__out {
+      order: 3;
+      min-height: 0;
+      margin: 0.6rem auto 0.9rem;
+      padding: 0.6rem 0 0;
+      border-bottom: 0;
+      border-top: 1px solid var(--rule);
+    }
+  }
+
+  .ec__out {
+    max-width: 62rem;
+    min-height: 4.5em;
+    margin: 0 auto 0.9rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-figure);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-soft);
+  }
+</style>

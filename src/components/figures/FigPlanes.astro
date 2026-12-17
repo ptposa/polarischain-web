@@ -2,106 +2,121 @@
 // Figure component: inline SVG styled by the .svg-fig vocabulary in global.css.
 ---
 
-<svg class="svg-fig fig-wide" viewBox="0 0 760 478" role="img" aria-labelledby="pl-t pl-d">
+<svg class="svg-fig fig-wide pl-svg" viewBox="0 0 760 554" role="img" aria-labelledby="pl-t pl-d">
   <title id="pl-t">Two planes in the receiving domain</title>
   <desc id="pl-d">An asynchronous governance plane ingests material, compiles the graph and analyses policy. A frontier separates it from the execution plane, which sits on the critical path of the handshake: the PEP in the TLS endpoint, the selector and validator in the same process, and the compiled graph and policy resident in memory. Evidence of each decision feeds governance back.</desc>
 
   <defs>
-    <marker id="pl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path class="arrow" d="M0 0 L10 5 L0 10 z" />
+    <marker id="pl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path class="arrow" d="M0 1 L10 5 L0 9 z" />
     </marker>
-    <marker id="pl-ard" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path class="arrow-deny" d="M0 0 L10 5 L0 10 z" />
+    <marker id="pl-ard" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path class="arrow-deny" d="M0 1 L10 5 L0 9 z" />
     </marker>
-    <marker id="pl-ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path class="arrow-accent" d="M0 0 L10 5 L0 10 z" />
+    <marker id="pl-ara" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path class="arrow-accent" d="M0 1 L10 5 L0 9 z" />
     </marker>
   </defs>
 
   <!-- domain B -->
-  <rect class="box-b" x="160" y="8" width="597" height="461" />
+  <rect class="box-b" x="160" y="8" width="597" height="538" />
   <text x="174" y="26" class="t-label">Domain B &middot; own policy and deployment</text>
 
   <!-- governance plane -->
   <rect class="box-plain" x="175" y="36" width="560" height="110" />
   <text x="189" y="54" class="t-label">Governance plane &middot; asynchronous</text>
 
-  <rect class="box" x="189" y="64" width="166" height="72" />
-  <text x="200" y="83" class="t-strong">Ingestion</text>
-  <text x="200" y="100" class="t-tiny">CA-to-CA certificates, status</text>
-  <text x="200" y="113" class="t-tiny">Trust lists: candidates for V, TP</text>
-  <text x="200" y="126" class="t-tiny">Local acceptance, no edges</text>
+  <rect class="box" x="189" y="64" width="156" height="72" />
+  <text x="199" y="83" class="t-strong">Ingestion</text>
+  <text x="199" y="100" class="t-tiny">CA-to-CA certificates, status</text>
+  <text x="199" y="113" class="t-tiny">Trust lists: candidates for V, TP</text>
+  <text x="199" y="126" class="t-tiny">Local acceptance, no edges</text>
 
-  <rect class="box" x="367" y="64" width="176" height="72" />
-  <text x="378" y="83" class="t-strong">Graph compilation</text>
-  <text x="378" y="100" class="t-tiny">X.509 &#8594; w(e), &#934;(e)</text>
-  <text x="378" y="113" class="t-mono" style="font-size:10px">G|t = (V, E|t, src, dst, w, &#934;)</text>
-  <text x="378" y="126" class="t-tiny">compiled and versioned</text>
+  <rect class="box" x="361" y="64" width="200" height="72" />
+  <text x="371" y="83" class="t-strong">Graph compilation</text>
+  <text x="371" y="100" class="t-tiny">X.509 &#8594; w(e), &#934;(e)</text>
+  <text x="371" y="113" class="t-mono" style="font-size:10px">G|t = (V, E|t, src, dst, w, &#934;)</text>
+  <text x="371" y="126" class="t-tiny">compiled and versioned</text>
 
-  <rect class="box-govern" x="555" y="64" width="166" height="72" />
-  <text x="566" y="83" class="t-strong">Administration</text>
-  <text x="566" y="100" class="t-tiny">Local policy &#960;<tspan dy="2" font-size="7.5">B</tspan></text>
-  <text x="566" y="113" class="t-tiny">What-if analysis of a</text>
-  <text x="566" y="126" class="t-tiny">cross-certificate (Govern)</text>
+  <rect class="box-govern" x="577" y="64" width="144" height="72" />
+  <text x="587" y="83" class="t-strong">Administration</text>
+  <text x="587" y="100" class="t-tiny">Local policy &#960;<tspan dy="2" font-size="7.5">B</tspan></text>
+  <text x="587" y="113" class="t-tiny">What-if analysis of a</text>
+  <text x="587" y="126" class="t-tiny">cross-certificate (Govern)</text>
 
-  <path class="edge-dash" d="M355 100 H363" marker-end="url(#pl-ar)" />
-  <path class="edge-dash" d="M555 100 H547" marker-end="url(#pl-ar)" />
+  <path class="edge-dash" d="M345 100 H358" marker-end="url(#pl-ar)" />
+  <path class="edge-dash" d="M577 100 H564" marker-end="url(#pl-ar)" />
 
   <!-- frontier -->
   <rect class="band" x="175" y="154" width="560" height="32" />
   <text x="189" y="167" class="t-tiny t-strong">Frontier &middot; no call to governance during the handshake</text>
   <text x="189" y="180" class="t-tiny">graph precompiled and resident: governance may be down</text>
 
-  <!-- execution plane -->
-  <rect class="box-plain" x="175" y="194" width="560" height="196" />
-  <text x="189" y="212" class="t-label">Execution plane &middot; critical path</text>
-  <text x="721" y="212" text-anchor="end" class="t-tiny">application layer</text>
+  <!-- execution plane, in three layers as in Annex I -->
+  <rect class="box-plain" x="175" y="194" width="560" height="272" />
+  <text x="189" y="212" class="t-label">Execution plane &middot; critical path of the handshake</text>
 
-  <rect class="box-discover" x="189" y="220" width="236" height="66" />
-  <text x="200" y="241" class="t-strong">PEP &middot; server TLS endpoint</text>
-  <text x="200" y="256" class="t-mono" style="font-size:10px">client-certificate callback</text>
-  <text x="200" y="270" class="t-tiny">synchronous, returns a boolean,</text>
-  <text x="200" y="281" class="t-tiny">always evaluates, cert. required</text>
+  <!-- application layer -->
+  <rect class="pl-layer" x="185" y="220" width="540" height="104" />
+  <text x="715" y="234" text-anchor="end" class="t-label pl-layer-t">APPLICATION LAYER</text>
 
-  <rect class="box" x="571" y="226" width="150" height="46" />
-  <text x="582" y="245" class="t-strong">Internal service</text>
-  <text x="582" y="261" class="t-tiny">sees admitted peers only</text>
+  <rect class="box-discover" x="195" y="228" width="230" height="78" />
+  <text x="206" y="247" class="t-strong">PEP &middot; server TLS endpoint</text>
+  <text x="206" y="262" class="t-mono" style="font-size:10px">client-certificate callback</text>
+  <text x="206" y="277" class="t-tiny">synchronous, returns a boolean,</text>
+  <text x="206" y="290" class="t-tiny">always evaluates, cert. required</text>
 
-  <path class="edge-accent" d="M425 245 H567" marker-end="url(#pl-ara)" />
-  <text x="432" y="238" class="t-tiny t-accent">admitted traffic</text>
-  <path class="edge-deny" d="M425 268 H500 V293 H566" marker-end="url(#pl-ard)" />
-  <text x="571" y="286" class="t-tiny t-deny">denied if validation fails,</text>
-  <text x="571" y="298" class="t-tiny t-deny">evidence is missing or</text>
-  <text x="571" y="310" class="t-tiny t-deny">the path differs</text>
+  <rect class="box" x="571" y="240" width="144" height="44" />
+  <text x="582" y="258" class="t-strong">Internal service</text>
+  <text x="582" y="274" class="t-tiny">sees admitted peers only</text>
 
-  <text x="721" y="320" text-anchor="end" class="t-tiny">decision layer</text>
-  <rect class="box" x="189" y="306" width="236" height="40" />
-  <text x="200" y="323" class="t-strong">Selector and validator (PDP)</text>
-  <text x="200" y="338" class="t-tiny">in process, no network, no disk</text>
-  <text x="571" y="332" class="t-mono" style="font-size:10px">nameConstraints</text>
-  <text x="571" y="345" class="t-mono" style="font-size:10px">pathLenConstraint ...</text>
+  <path class="pl-solid" d="M425 258 H567" marker-end="url(#pl-ara)" />
+  <text x="472" y="251" class="t-tiny t-accent">admitted traffic</text>
+  <path class="edge-deny" d="M425 292 H520" marker-end="url(#pl-ard)" />
+  <text x="526" y="296" class="t-tiny t-deny">connection denied if validation</text>
+  <text x="526" y="307" class="t-tiny t-deny">fails, evidence is missing</text>
+  <text x="526" y="318" class="t-tiny t-deny">or the path differs</text>
 
-  <path class="edge" d="M270 284 V302" marker-end="url(#pl-ar)" />
-  <path class="edge" d="M344 306 V288" marker-end="url(#pl-ar)" />
-  <text x="264" y="297" text-anchor="end" class="t-tiny">query</text>
-  <text x="350" y="297" class="t-tiny">verdict</text>
+  <!-- query and verdict, between the layers -->
+  <path class="edge" d="M270 306 V340" marker-end="url(#pl-ar)" />
+  <path class="edge" d="M344 342 V308" marker-end="url(#pl-ar)" />
+  <text x="264" y="319" text-anchor="end" class="t-tiny">query</text>
+  <text x="350" y="319" class="t-tiny">verdict</text>
 
-  <text x="721" y="370" text-anchor="end" class="t-tiny">data layer</text>
-  <rect class="box-strong" x="189" y="356" width="236" height="26" />
-  <text x="200" y="373" class="t-small" style="fill:var(--fig-text)">Local G|t and &#960;<tspan dy="2" font-size="8.5">B</tspan><tspan dy="-2">, identified, in memory</tspan></text>
-  <path class="edge" d="M307 346 V352" />
+  <!-- decision layer -->
+  <rect class="pl-layer" x="185" y="334" width="540" height="76" />
+  <text x="715" y="348" text-anchor="end" class="t-label pl-layer-t">DECISION LAYER</text>
 
-  <path class="edge-dash" d="M520 136 V369 H429" marker-end="url(#pl-ar)" />
-  <text x="440" y="362" class="t-tiny">load, outside</text>
-  <text x="440" y="380" class="t-tiny">the handshake</text>
+  <rect class="box" x="195" y="342" width="230" height="46" />
+  <text x="206" y="361" class="t-strong">Selector and validator (PDP)</text>
+  <text x="206" y="377" class="t-tiny">in process, no network, no disk</text>
+
+  <text x="468" y="362" class="t-small t-strong">Constraints checked</text>
+  <text x="468" y="377" class="t-mono" style="font-size:10px">nameConstraints &#183; policyMappings</text>
+  <text x="468" y="390" class="t-mono" style="font-size:10px">pathLenConstraint</text>
+  <text x="468" y="403" class="t-tiny">and the rest of RFC 5280, section 6</text>
+
+  <path class="edge" d="M307 388 V422" marker-end="url(#pl-ar)" />
+  <text x="313" y="404" class="t-tiny">reads</text>
+
+  <!-- data layer -->
+  <rect class="pl-layer" x="185" y="418" width="540" height="40" />
+  <text x="715" y="432" text-anchor="end" class="t-label pl-layer-t">DATA LAYER</text>
+  <rect class="box-strong" x="195" y="424" width="230" height="28" />
+  <text x="206" y="442" class="t-small" style="fill:var(--fig-text)">Local G|t and &#960;<tspan dy="2" font-size="8.5">B</tspan><tspan dy="-2">, identified, in memory</tspan></text>
+
+  <!-- the compiled graph is loaded outside the handshake -->
+  <path class="edge-dash" d="M452 136 V438 H429" marker-end="url(#pl-ar)" />
+  <text x="460" y="436" class="t-tiny">load, outside</text>
+  <text x="460" y="448" class="t-tiny">the handshake</text>
 
   <!-- evidence -->
-  <rect class="box-audit" x="175" y="398" width="560" height="56" />
-  <text x="189" y="416" class="t-label">Evidence &middot; feeds governance back (Audit)</text>
-  <text x="189" y="432" class="t-tiny">certificate &#183; selected and validated paths &#183; profile &#183; policy and version &#183; cost &#183; reason</text>
-  <text x="189" y="446" class="t-tiny">acceptance of the certificate and completion of the handshake are recorded as distinct facts</text>
+  <rect class="box-audit" x="175" y="474" width="560" height="56" />
+  <text x="189" y="492" class="t-label">Evidence &middot; feeds governance back (Audit)</text>
+  <text x="189" y="508" class="t-tiny">certificate &#183; selected and validated paths &#183; profile &#183; policy and version &#183; cost &#183; reason</text>
+  <text x="189" y="522" class="t-tiny">acceptance of the certificate and completion of the handshake are recorded as distinct facts</text>
 
-  <path class="edge-dash" d="M742 426 H746 V100 H725" marker-end="url(#pl-ar)" />
+  <path class="edge-dash" d="M742 502 H746 V100 H725" marker-end="url(#pl-ar)" />
 
   <!-- client -->
   <rect class="box-a" x="10" y="222" width="135" height="98" />
@@ -112,17 +127,17 @@
   <text x="20" y="297" class="t-tiny">of its private key</text>
   <text x="10" y="336" class="t-label">Outside domain B</text>
 
-  <path class="edge-path" d="M145 250 H185" />
+  <path class="edge-path" d="M145 258 H193" />
 </svg>
 
 <svg class="svg-fig fig-narrow" viewBox="0 0 360 612" role="img" aria-labelledby="pln-t">
   <title id="pln-t">Two planes in the receiving domain</title>
   <defs>
-    <marker id="pln-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path class="arrow" d="M0 0 L10 5 L0 10 z" />
+    <marker id="pln-ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path class="arrow" d="M0 1 L10 5 L0 9 z" />
     </marker>
-    <marker id="pln-ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path class="arrow-path" d="M0 0 L10 5 L0 10 z" />
+    <marker id="pln-ara" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path class="arrow-path" d="M0 1 L10 5 L0 9 z" />
     </marker>
   </defs>
 
@@ -150,7 +165,7 @@
   <text x="36" y="228" class="t-strong">Selector and validator (PDP)</text>
   <text x="36" y="244" class="t-tiny">in process, no network, no disk</text>
 
-  <rect class="box-strong" x="24" y="258" width="312" height="26" />
+  <rect class="box-strong" x="24" y="258" width="300" height="26" />
   <text x="36" y="275" class="t-small">Local G|t and π<tspan dy="2" font-size="8.5">B</tspan><tspan dy="-2">, in memory</tspan></text>
 
   <rect class="box" x="24" y="292" width="150" height="38" />
@@ -177,10 +192,42 @@
   <text x="36" y="515" class="t-strong">Administration</text>
   <text x="36" y="529" class="t-tiny">local policy π<tspan dy="2" font-size="7.5">B</tspan><tspan dy="-2">, what-if analysis (Govern)</tspan></text>
 
-  <path class="edge-dash" d="M324 476 H342 V271 H339" marker-end="url(#pln-ar)" />
-  <text x="344" y="420" class="t-tiny" transform="rotate(-90 344 420)" text-anchor="middle">load</text>
+  <path class="edge-dash" d="M324 476 H342 V271 H327" marker-end="url(#pln-ar)" />
+  <text x="344" y="420" class="t-tiny t-halo" transform="rotate(-90 344 420)" text-anchor="middle">load</text>
 
   <rect class="box-audit" x="12" y="552" width="336" height="46" />
   <text x="24" y="570" class="t-label">Evidence · feeds governance (Audit)</text>
   <text x="24" y="588" class="t-tiny">selected and validated paths, policy version, reason</text>
 </svg>
+
+<style>
+  /* Annex I draws the three layers of the execution plane as bands. */
+  .svg-fig .pl-layer {
+    fill: rgba(186, 198, 217, 0.07);
+    stroke: none;
+  }
+  .svg-fig .pl-layer-t {
+    font-style: italic;
+    font-size: 9.5px;
+  }
+  /* Admitted traffic is a plain line, as in the annex: it is a fact, not a path being searched. */
+  .svg-fig .pl-solid {
+    fill: none;
+    stroke: var(--path);
+    stroke-width: 1.4;
+  }
+  /* One step smaller than the other figures: this one is dense. */
+  .svg-fig.pl-svg text {
+    font-size: 12px;
+  }
+  .svg-fig.pl-svg .t-tiny,
+  .svg-fig.pl-svg .t-label {
+    font-size: 10px;
+  }
+  .svg-fig.pl-svg .t-small {
+    font-size: 11px;
+  }
+  .svg-fig.pl-svg .pl-layer-t {
+    font-size: 9.5px;
+  }
+</style>

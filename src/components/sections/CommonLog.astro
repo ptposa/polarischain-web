@@ -5,7 +5,7 @@ import Figure from '../Figure.astro';
 import FigCommonLog from '../figures/FigCommonLog.astro';
 ---
 
-<Chapter id="common-log" num="9" kicker="The common log" title="Everyone compiles the same material">
+<Chapter id="common-log" num="10" kicker="The common log" title="Everyone compiles the same material">
   <div class="prose">
     <p>
       For every domain to reason over the same federation, they need a common place to read the
@@ -21,13 +21,16 @@ import FigCommonLog from '../figures/FigCommonLog.astro';
     <p>
       Entries are leaves of a Merkle tree, and signed checkpoints allow proofs of inclusion and of
       consistency. The operator can omit an entry but cannot forge one without some proof failing;
-      witnesses and monitors make a split view detectable. The log cannot give freshness by itself, because an old checkpoint still passes every proof, and that is why each receiver bounds its age in its own policy.
+      witnesses and monitors make a split view detectable. That protection only works if every reader counts from the same witnesses, so the federation fixes the set for each epoch together with a common minimum of cosignatures, <span class="m">q<sub>min</sub></span>, which a receiver may raise but never lower. The log cannot give freshness by itself, because an old checkpoint still passes every proof, and that is why each receiver bounds its age in its own policy.
+      <span class="sn"
+        ><b>In the laboratory</b> There is no log, and the snapshot is a fixed set of files each domain loads when it activates a version, whose load date stands in for the checkpoint. That tests the expiry of a loaded version but not the freshness of what is published, because loading the same files again renews the date.</span
+      >
     </p>
   </div>
 
   <p class="key">The log works like a minute book with numbered pages, in which one can only ever write at the end.</p>
 
-  <Figure num={12} class="figure--large" caption="Who publishes, who verifies and who decides. Adapted from Annex III of the thesis. The log is specified; its implementation is ongoing work.">
+  <Figure num={15} class="figure--large" caption="The common log from the inside: the Merkle tree, the checkpoint and who checks it. Adapted from Annex III of the thesis. The log is specified; its implementation is ongoing work.">
     <FigCommonLog />
   </Figure>
 </Chapter>

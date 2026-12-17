@@ -9,6 +9,7 @@ const claims = [
   ['Confinement (Proposition 4)', 'Proved by argument', 'For the direct profile of evidence, without review by third parties or a check by simulation, and not proved for the extended profile.'],
   ['Soundness and completeness against RFC 5280', 'Stated', 'Not proved, although safety does not depend on them, because the selected path is validated explicitly and failure is closed.'],
   ['Third-party bound of Govern, policy part', 'Stated', 'The bound holds for names and depth, whereas for policies it depends on a condition that is not proved, and Govern labels it fragile.'],
+  ['The extension for Merkle Tree Certificates', 'Stated', 'Described and not proved: confinement does not carry over to the edges proved by inclusion, and the rule on name constraints over distinguished names has not been checked with any validation library.'],
   ['Selection against exhaustive enumeration', 'Planned', 'To be checked on the small topologies of the laboratory and against a reference validation library.'],
 ];
 
@@ -35,7 +36,7 @@ const open = [
 ];
 ---
 
-<Chapter id="limits" num="13" kicker="Limits and open work" title="What is proved, what is stated and what is open">
+<Chapter id="limits" num="14" kicker="Limits and open work" title="What is proved, what is stated and what is open">
   <div class="prose">
     <p>
       The model went through a scientific audit and a critical review in November 2026, and their findings were applied
@@ -49,7 +50,7 @@ const open = [
 
   <div class="tbl-wrap tbl-wrap--measure">
     <table class="tbl">
-      <caption><b>Table 8.</b> Status of the formal claims.</caption>
+      <caption><b>Table 9.</b> Status of the formal claims.</caption>
       <thead>
         <tr><th scope="col">Claim</th><th scope="col">Status</th><th scope="col">Scope and what is missing</th></tr>
       </thead>

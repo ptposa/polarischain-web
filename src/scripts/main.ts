@@ -12,16 +12,17 @@ initDive();
 /**
  * Formulas and symbols are written as plain text; a variable is a single
  * letter (or the anchor names TP, tp) and is set in italic, while names of
- * functions (src, life, Sel) stay upright. Values in <code> are left alone.
+ * functions (src, life, Sel) stay upright. Values in <code>, and words of prose
+ * inside a formula (.eqt), are left alone.
  */
 function italiciseVariables(): void {
   const re = /(?<![A-Za-z\u0370-\u03ff])(TP|tp|[A-Za-z]|[\u03b1-\u03c9\u2113])(?![A-Za-z\u0370-\u03ff])/g;
-  document.querySelectorAll<HTMLElement>('.eq__body, .m, .math').forEach((box) => {
+  document.querySelectorAll<HTMLElement>('.eq__body, .m, .math, .where dt').forEach((box) => {
     const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
     const nodes: Text[] = [];
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const p = (n as Text).parentElement;
-      if (p && !p.closest('code, i')) nodes.push(n as Text);
+      if (p && !p.closest('code, i, .eqt')) nodes.push(n as Text);
     }
     for (const t of nodes) {
       if (!re.test(t.data)) continue;

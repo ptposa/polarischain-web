@@ -13,20 +13,26 @@ const removed = [
   ],
 ];
 
+// The transition is not a fourth capability: it is a change of the floor and of
+// the nodes that runs across the three moments, so each capability carries its
+// own post-quantum question, behind the neutral tag of the transition.
 const caps = [
   {
     name: 'Govern',
     cls: 'govern',
+    pq: 'If I raise my floor on a given date, which certificates stop being admissible, and if I sign this cross-certificate with my new key, which paths come back?',
     text: 'Before a cross-certificate is signed or a policy changes, it tells which certificates become admissible and which stop being so, for the issuer and for the third parties that trust its anchors.',
   },
   {
     name: 'Discover',
     cls: 'discover',
+    pq: 'Is there a path for this certificate that meets my floor, and which one do I prefer?',
     text: 'Inside the handshake, it decides whether an admissible path exists for the presented certificate from an anchor the receiver accepts and, if there are several, which one the receiver prefers.',
   },
   {
     name: 'Audit',
     cls: 'audit',
+    pq: 'Under which floor was the path admitted, or was the certificate denied because no path met it?',
     text: 'After the decision, it gives not another verdict but its reason, one of seven defined outcomes, together with a record that reproduces it.',
   },
 ];
@@ -56,7 +62,7 @@ const caps = [
 
   <div class="tbl-wrap tbl-wrap--measure">
     <table class="tbl removed">
-      <caption><b>Table 2.</b> Remove each component and see what falls.</caption>
+      <caption><b>Table 3.</b> Remove each component and see what falls.</caption>
       <tbody>
         {
           removed.map(([what, effect], i) => (
@@ -86,9 +92,18 @@ const caps = [
         <div class={`cap cap--${c.cls}`}>
           <h3>{c.name}</h3>
           <p class="small">{c.text}</p>
+          <p class="small cap__pq">
+            <span class="tag tag--transition">Transition</span> <em>{c.pq}</em>
+          </p>
         </div>
       ))
     }
+  </div>
+
+  <div class="prose after-strip">
+    <p>
+      The transition is not a fourth capability. It adds no new formal object and is not a fourth moment or a fourth person, but a change of the floor and of the nodes that <strong>runs across the three moments</strong>, and puts each of the three questions to the test.
+    </p>
   </div>
 </Chapter>
 
@@ -124,6 +139,13 @@ const caps = [
   .cap .small {
     margin: 0;
   }
+  .cap .cap__pq {
+    margin-top: 0.9rem;
+    color: var(--text-muted);
+  }
+  .cap__pq .tag {
+    margin-right: 0.3rem;
+  }
   .cap--govern {
     border-color: var(--govern);
   }
@@ -132,6 +154,10 @@ const caps = [
   }
   .cap--audit {
     border-color: var(--audit);
+  }
+
+  .after-strip {
+    margin-top: 2rem;
   }
 
   @media (max-width: 640px) {

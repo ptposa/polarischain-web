@@ -6,15 +6,16 @@ const contents = [
   ['landscape', '2', 'Where federation stands'],
   ['gap', '3', 'The gap'],
   ['proposal', '4', 'The proposal'],
-  ['model', '5', 'The model'],
-  ['threats', '6', 'Threat model'],
-  ['how-it-works', '7', 'Path discovery'],
-  ['admission', '8', 'Admission at the server'],
-  ['common-log', '9', 'The common log'],
-  ['migration', '10', 'Post-quantum migration'],
-  ['use-cases', '11', 'Use cases'],
-  ['laboratory', '12', 'Laboratory'],
-  ['limits', '13', 'Limits and open work'],
+  ['ecosystem', '5', 'The ecosystem'],
+  ['model', '6', 'The model'],
+  ['transition', '7', 'The transition, step by step'],
+  ['how-it-works', '8', 'Path discovery'],
+  ['admission', '9', 'Admission at the server'],
+  ['common-log', '10', 'The common log'],
+  ['threats', '11', 'Threat model'],
+  ['use-cases', '12', 'Use cases'],
+  ['laboratory', '13', 'Laboratory'],
+  ['limits', '14', 'Limits and open work'],
   ['references', '', 'References'],
 ];
 ---
@@ -28,7 +29,7 @@ const contents = [
       </p>
       <p>
         It establishes no trust of its own, since it only reads the trust that others established and computes over it. From that single object follow three capabilities, which differ in the moment at which they answer: <em>Govern</em> before a cross-certificate is signed, <em>Discover</em> inside the mTLS handshake and{' '}
-        <em>Audit</em> after the decision. The post-quantum transition needs no mechanism of its own, because it becomes a cryptographic floor that the receiver demands of every key on the path.
+        <em>Audit</em> after the decision. The post-quantum transition needs no mechanism of its own, because it becomes a cryptographic floor that the receiver demands of every key on the path and of the presented one.
       </p>
     </div>
 

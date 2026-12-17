@@ -1,0 +1,222 @@
+---
+// The pieces of the model, in the order the section presents them. In full,
+// it opens the section as an index of the puzzle; with `active`, it opens each
+// subsection as a strip with its own piece highlighted.
+interface Props {
+  /** The piece to highlight; without it the map is shown in full. */
+  active?: string;
+}
+
+const { active } = Astro.props;
+
+const pieces = [
+  { id: 'model-edge', n: '6.1', name: 'Graph', m: 'G|<sub>t</sub>', text: 'Keys as nodes, each with its level; certificates as edges, with their constraints Φ.' },
+  { id: 'model-policy', n: '6.2', name: 'Policy', m: 'π<sub>d</sub>', text: 'What belongs to the receiver: anchors, floor τ<sub>d</sub>, algorithm lists, purposes, freshness.' },
+  { id: 'model-cost', n: '6.3', name: 'Cost', m: 'w<sub>d</sub>', text: 'Common facts of each edge, priced by the receiver. Posture is a floor, not a cost.' },
+  { id: 'model-state', n: '6.4', name: 'State', m: 's, δ', text: 'What the validation carries along a path, certificate by certificate.' },
+  { id: 'model-paths', n: '6.5', name: 'Paths', m: 'P<sup>*</sup><sub>d</sub>(c)', text: 'The admissible paths for the presented certificate, and the one the receiver selects.' },
+  { id: 'model-cone', n: '6.8', name: 'Cone', m: 'Cone<sub>d</sub>', text: 'The keys the receiver reaches from its anchors. Nothing outside moves its decisions.' },
+  { id: 'how-it-works', n: '8-9', name: 'Verdict', m: 'Audit', text: 'The verdict inside the handshake, and the outcome Audit records with its reason.' },
+];
+---
+
+<nav class:list={['mm', active ? 'mm--strip' : 'mm--full']} aria-label={active ? 'Where this piece sits in the model' : 'The pieces of the model'}>
+  {!active && <p class="mm__title">The pieces of the model, in the order this section presents them</p>}
+  <ol class="mm__list">
+    {
+      pieces.map((p) => (
+        <li class:list={['mm__piece', { 'is-active': p.id === active }]}>
+          <a href={`#${p.id}`} aria-current={p.id === active ? 'location' : undefined}>
+            <span class="mm__n">{p.n}</span>
+            <span class="mm__name">{p.name}</span>
+            <span class="mm__m m" set:html={p.m} />
+            {!active && <span class="mm__text" set:html={p.text} />}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  /* Three layouts. Wide: the seven pieces in a row, an arrow between each
+     two at the height of their names. Below 980px the full map turns into a
+     vertical sequence on a rail, with an arrow between rows. The strip that
+     opens each subsection stays in a row; on a phone it keeps only the
+     number and the name. The arrows take the colour of the path, so they
+     read as the order of the computation and not as decoration. */
+  .mm {
+    --mm-arrow: var(--path);
+    --mm-pad: clamp(0.8rem, 1.3vw, 1.3rem);
+    margin: 2.4rem auto 0;
+    max-width: var(--wide);
+    font-family: var(--font-figure);
+  }
+  .mm__title {
+    margin: 0 0 0.8rem;
+    font-size: var(--small-size);
+    color: var(--text-muted);
+  }
+  .mm__list {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mm__piece {
+    position: relative;
+    margin: 0;
+  }
+  .mm__piece a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    height: 100%;
+    padding: 0.55rem var(--mm-pad) 0.7rem;
+    border-top: 1px solid var(--rule-strong);
+    color: var(--text-soft);
+    text-decoration: none;
+  }
+  .mm__piece a:hover {
+    border-top-color: var(--brass-soft);
+    color: var(--text);
+  }
+  .mm__n {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+  .mm__name {
+    position: relative;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .mm__m {
+    font-size: 0.9rem;
+    color: var(--brass-soft);
+  }
+  .mm__text {
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  /* The arrow sits on the boundary between two cells, which is the middle
+     of the space between their texts, level with the name. */
+  .mm__piece + .mm__piece .mm__name::before {
+    content: '→';
+    position: absolute;
+    left: calc(-1 * var(--mm-pad));
+    top: 50%;
+    transform: translate(-50%, -52%);
+    font-size: 1.15rem;
+    line-height: 1;
+    color: var(--mm-arrow);
+  }
+
+  /* The strip at the head of each subsection. */
+  .mm--strip {
+    margin: 0.6rem 0 2.4rem;
+  }
+  .mm--strip {
+    --mm-pad: clamp(0.6rem, 1.1vw, 1.1rem);
+  }
+  .mm--strip .mm__piece a {
+    padding: 0.35rem var(--mm-pad) 0.45rem;
+  }
+  .mm--strip .mm__piece + .mm__piece .mm__name::before {
+    font-size: 0.95rem;
+  }
+  .mm--strip .mm__name {
+    font-size: 0.8rem;
+  }
+  .mm--strip .mm__m {
+    font-size: 0.78rem;
+  }
+  .mm--strip .mm__piece:not(.is-active) .mm__name,
+  .mm--strip .mm__piece:not(.is-active) .mm__n {
+    color: var(--text-muted);
+  }
+  .mm--strip .mm__piece:not(.is-active) .mm__m {
+    color: color-mix(in srgb, var(--brass-soft) 55%, transparent);
+  }
+  .mm__piece.is-active a {
+    border-top: 2px solid var(--brass-soft);
+  }
+
+  /* Tablets and phones: the full map as a vertical sequence on a rail. */
+  @media (max-width: 979px) {
+    .mm--full .mm__list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .mm--full .mm__piece a {
+      display: grid;
+      grid-template-columns: 2.6rem 6.5rem 6rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 0 0.8rem;
+      padding: 0.15rem 0 0.15rem 1rem;
+      border-top: 0;
+      border-left: 2px solid var(--rule-strong);
+    }
+    .mm--full .mm__piece a:hover {
+      border-left-color: var(--brass-soft);
+    }
+    .mm--full .mm__text {
+      margin-top: 0;
+    }
+    .mm--full .mm__piece + .mm__piece .mm__name::before {
+      content: none;
+    }
+    /* The arrow goes down the rail, in the gap between two pieces: a
+       stroke in the colour of the path ending in its head. */
+    .mm--full .mm__piece + .mm__piece::before,
+    .mm--full .mm__piece + .mm__piece::after {
+      content: '';
+      position: absolute;
+      left: 1px;
+      transform: translateX(-50%);
+    }
+    .mm--full .mm__piece + .mm__piece::before {
+      top: -1.5rem;
+      width: 2px;
+      height: calc(1.5rem - 8px);
+      background: var(--mm-arrow);
+    }
+    .mm--full .mm__piece + .mm__piece::after {
+      top: -9px;
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 8px solid var(--mm-arrow);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .mm--full .mm__piece a {
+      grid-template-columns: 2.4rem auto minmax(0, 1fr);
+      row-gap: 0.25rem;
+    }
+    .mm--full .mm__text {
+      grid-column: 2 / -1;
+    }
+  }
+
+  /* On a phone the strip keeps one line: only the number and the name. */
+  @media (max-width: 560px) {
+    .mm--strip .mm__m,
+    .mm--strip .mm__piece + .mm__piece .mm__name::before {
+      display: none;
+    }
+    .mm--strip .mm__name {
+      font-size: 0.66rem;
+    }
+    .mm--strip .mm__piece a {
+      padding: 0.3rem 0.15rem;
+    }
+  }
+</style>

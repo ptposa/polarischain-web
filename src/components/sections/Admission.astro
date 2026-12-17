@@ -1,5 +1,6 @@
 ---
 import Chapter from '../Chapter.astro';
+import ModelMap from '../ModelMap.astro';
 import Figure from '../Figure.astro';
 import FigPlanes from '../figures/FigPlanes.astro';
 import FigHandshake from '../figures/FigHandshake.astro';
@@ -24,7 +25,8 @@ const props = [
 ];
 ---
 
-<Chapter id="admission" num="8" kicker="Admission at the server" title="The decision lives where the connection is accepted">
+<Chapter id="admission" num="9" kicker="Admission at the server" title="The decision lives where the connection is accepted">
+  <ModelMap active="how-it-works" />
   <div class="prose">
     <p>
       The work only ends when the path that the model computes decides whether a connection gets in, and for that reason PolarisChain sits on the <strong>server side of an mTLS handshake</strong>,{' '}
@@ -54,7 +56,7 @@ const props = [
     </p>
   </div>
 
-  <Figure num={10} class="figure--large" caption="Two planes in the receiving domain. Adapted from Annex I of the thesis.">
+  <Figure num={13} class="figure--large" caption="Two planes in the receiving domain. Adapted from Annex I of the thesis.">
     <FigPlanes />
   </Figure>
 
@@ -71,7 +73,7 @@ const props = [
 
   <details class="more">
     <summary>The handshake, step by step</summary>
-    <Figure num={11} caption="mTLS admission governed by PolarisChain, with the PEP at the server endpoint and a local PDP. Adapted from Annex II of the thesis.">
+    <Figure num={14} caption="mTLS admission governed by PolarisChain, with the PEP at the server endpoint and a local PDP. Adapted from Annex II of the thesis.">
       <FigHandshake />
     </Figure>
   </details>

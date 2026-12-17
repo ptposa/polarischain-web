@@ -88,11 +88,13 @@
   --anchor: var(--brass);
   --deny: var(--ieee-red-50);
   --allow: var(--ieee-green-50);
-  /* Migration stages as a traffic light: traditional red (soon obsolete),
-     hybrid yellow, post-quantum green. */
+  /* Migration stages: traditional red (soon obsolete), hybrid yellow and
+     post-quantum violet. */
   --classical: var(--ieee-red-50);
   --hybrid: #efcd6a;
-  --pq: var(--ieee-green-50);
+  /* Post-quantum in violet, the purple the site used before; green stays
+     for what is admitted. */
+  --pq: #b8a3c9;
   --govern: var(--ieee-purple-50);
   --discover: var(--ieee-cyan-50);
   --audit: var(--brass-soft);
@@ -845,6 +847,14 @@ a[href^='#ref-'] {
   color: var(--pq);
 }
 
+/* The post-quantum transition is not a fourth capability but what runs
+   across the three, so every note about it carries this one neutral tag,
+   in the colour of no plane. */
+.tag--transition {
+  color: var(--text-muted);
+  font-family: var(--font-figure);
+}
+
 .tag--proved {
   color: var(--allow);
   font-family: var(--font-figure);
@@ -907,6 +917,13 @@ a[href^='#ref-'] {
 .figure figcaption b {
   color: var(--text);
   font-weight: 500;
+}
+
+/* Figures with little content: the same plate, set narrower, so that they do
+   not spread a few boxes across the page. Every figure reads its width from
+   --figure, so redefining it here is enough. It is the width of figure 8. */
+.figure--compact {
+  --figure: 48rem;
 }
 
 /* Figures dense enough to need more room than the others. */
@@ -1344,6 +1361,97 @@ a[href^='#ref-'] {
   .tbl td[data-label]::before {
     content: attr(data-label) ': ';
     color: var(--text-muted);
+  }
+}
+
+/* Table 5 on phones stays a table: five short columns read better side by
+   side than stacked, and the issuer and the subject go on two lines. */
+@media (max-width: 640px) {
+  .tbl.tbl--cost {
+    display: table;
+    width: 100%;
+    font-size: 0.8125rem;
+  }
+  .tbl--cost caption {
+    display: table-caption;
+  }
+  .tbl--cost thead {
+    display: table-header-group;
+  }
+  .tbl--cost tbody {
+    display: table-row-group;
+  }
+  .tbl--cost tr {
+    display: table-row;
+  }
+  .tbl--cost tbody tr + tr {
+    border-top: 0;
+  }
+  .tbl--cost th,
+  .tbl--cost td,
+  .tbl--cost .num {
+    display: table-cell;
+    width: auto;
+    padding: 0.45rem 0.35rem;
+    vertical-align: top;
+    border-top: 1px solid var(--rule);
+  }
+  .tbl--cost thead th {
+    font-size: 0.75rem;
+    border-top: 0;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .tbl--cost th:first-child {
+    padding-left: 0;
+  }
+  .tbl--cost th:last-child,
+  .tbl--cost td:last-child {
+    padding-right: 0;
+  }
+  .tbl--cost .num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .tbl--cost tbody th {
+    padding-bottom: 0.45rem;
+    font-size: inherit;
+  }
+  .tbl--cost td[data-label]::before {
+    content: none;
+  }
+  /* Above the general rules for stacked tables, which win otherwise. */
+  .tbl.tbl--cost tbody tr > * {
+    border-top: 1px solid var(--rule);
+  }
+  .tbl.tbl--cost thead tr > * {
+    border-top: 0;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .tbl--cost .cost__from,
+  .tbl--cost .cost__to {
+    display: block;
+  }
+  .tbl--cost .cost__to {
+    color: var(--text-muted);
+  }
+  .tbl--cost td:last-child {
+    color: var(--text);
+  }
+}
+
+/* The narrowest phones: a little less type and air, so it still fits. */
+@media (max-width: 380px) {
+  .tbl.tbl--cost {
+    font-size: 0.75rem;
+  }
+  .tbl.tbl--cost th,
+  .tbl.tbl--cost td {
+    padding-left: 0.22rem;
+    padding-right: 0.22rem;
+  }
+  .tbl.tbl--cost thead th {
+    font-size: 0.6875rem;
   }
 }
 

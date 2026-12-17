@@ -2,6 +2,8 @@
 import {
   sceneNodes,
   pathEdges,
+  altEdges,
+  candEdges,
   latentEdges,
   rejectedEdge,
   crossEdges,
@@ -18,10 +20,16 @@ type Variant = 'wide' | 'narrow';
 const variants: Variant[] = ['wide', 'narrow'];
 
 // "c_crypto" becomes c with a subscript.
+// A level such as (post_quantum, 3) takes the colour of its stage, red, yellow
+// or violet as everywhere on the site, and it is the only place in the figure
+// where the stage has a colour: the bands say where each key is, in neutral
+// tones. The check stays in the green of what is admitted.
 const sub = (t: string) =>
-  t.replace(/([A-Za-zτ]{1,4})_([A-Za-z]{1,6})\b(.?)/g, (_m, a: string, b: string, c: string) =>
-    `${a}<tspan dy="2" font-size="0.75em">${b}</tspan>` + (c ? `<tspan dy="-2">${c}</tspan>` : ''),
-  );
+  t
+    .replace(/([A-Za-zτ]{1,4})_([A-Za-z]{1,6})\b(.?)/g, (_m, a: string, b: string, c: string) =>
+      `${a}<tspan dy="2" font-size="0.75em">${b}</tspan>` + (c ? `<tspan dy="-2">${c}</tspan>` : ''),
+    )
+    .replace(/\((post_quantum|hybrid|traditional), (\d)\)/g, '<tspan class="pd-lv pd-lv--$1">($1, $2)</tspan>');
 
 const at = (v: Variant, id: string) => {
   const n = sceneNodes.find((x) => x.id === id)!;
@@ -45,7 +53,8 @@ const nodeCls = (n: (typeof sceneNodes)[number]) =>
     `pd-node--${n.kind}`,
     n.offPath ? 'is-off' : '',
     n.rejected ? 'is-rejected' : '',
-    n.id === 'rootDn' ? 'is-anchor' : '',
+    n.id === 'rootB' ? 'is-anchor' : '',
+    n.alternative ? 'is-passed' : '',
   ].join(' ');
 
 /** Label geometry for the narrow drawing. */
@@ -84,28 +93,39 @@ const nLabel = (place: string) => {
           role="img"
           aria-labelledby={`pd-t-${v} pd-d-${v}`}
         >
-          <title id={`pd-t-${v}`}>Federated path discovery across three trust zones</title>
+          <title id={`pd-t-${v}`}>Federated path discovery from the client of A to receiver B</title>
           <desc id={`pd-d-${v}`}>
-            A server in the origin domain D0 presents its certificate to a relying party in the
-            hybrid domain Dn, whose cryptographic floor is (hybrid, 0). The discovery climbs from the certificate
-            through the issuing and intermediate CAs of D0, crosses to an intermediate CA of D1 and
-            then to an intermediate CA of Dn, and ends at the relying party's own root, its trust
-            anchor. Every crossing links intermediate CAs. The root of D0 is not on the path. A
-            candidate through a traditional RSA-2048 intermediate of D2 is pruned, because that key is
-            below the receiver’s cryptographic floor.
+            The client erp.ops.altair.example of domain A presents its certificate to receiver B, whose
+            cryptographic floor is (hybrid, 0). The discovery climbs from the certificate through Issuing A′
+            and Intermediate A′, the new hybrid keys of A. From there three candidates lead to B. The one
+            through a traditional bridge CA is pruned, because that key is below the floor. The one through
+            Intermediate C of the post-quantum domain C is admissible but crosses two boundaries. The one through the
+            cross-certificate that Intermediate B issued to Intermediate A′ is admissible with one crossing,
+            costs less, and is the one the receiver prefers. It ends at Root B, the anchor of B. Root A, still
+            traditional, is not on the path.
           </desc>
 
-          {zs.map((z) => (
-            <g class={`pd-zone pd-zone--${z.id}`}>
-              <rect x={wide ? 16 : 6} y={z.y} width={wide ? 668 : 374} height={z.h} />
-              <text x={wide ? 36 : 18} y={z.y + (wide ? 24 : 20)} class="pd-zone__title">
-                {z.title}
-              </text>
-              <text x={wide ? 36 : 18} y={z.y + (wide ? 40 : 34)} class="pd-zone__sub">
-                {z.sub}
-              </text>
-            </g>
-          ))}
+          {zs.map((z) => {
+            // The title of each band goes in a tag tinted with its colour. Its
+            // width is estimated here, at about 0.68em a capital plus the
+            // letter-spacing, and the script fits it to the text once the
+            // font has loaded.
+            const zx = wide ? 36 : 22;
+            const ty = z.y + (wide ? 25 : 21);
+            const fs = wide ? 11 : 10;
+            const ls = wide ? 0.08 : 0.06;
+            const tw = z.title.length * fs * (0.68 + ls);
+            return (
+              <g class={`pd-zone pd-zone--${z.id}`}>
+                <rect x={wide ? 16 : 6} y={z.y} width={wide ? 668 : 374} height={z.h} />
+                <rect class="pd-zone__tag" x={zx - 7} y={ty - fs - 2} width={tw + 15} height={fs + 7} />
+                <text x={zx} y={ty} class="pd-zone__title">
+                  {z.title}
+                </text>
+                <text x={zx - 7} y={ty + (wide ? 21 : 19)} class="pd-zone__sub" set:html={sub(z.sub)} />
+              </g>
+            );
+          })}
 
           <g class="pd-latent">
             {latentFor(v).map((e) => (
@@ -114,6 +134,14 @@ const nLabel = (place: string) => {
           </g>
 
           <path class="pd-reject" d={reject.d} data-pd-reject data-len={reject.len.toFixed(1)} />
+
+          <g class="pd-cand is-settled" data-pd-cand>
+            {candEdges.map((e, i) => {
+              const s = seg(v, e);
+              const alt = altEdges.some((a) => same(a, e));
+              return <path d={s.d} class={alt ? 'is-alt' : ''} data-cand={i} data-len={s.len.toFixed(1)} />;
+            })}
+          </g>
 
           <g class="pd-path is-flowing" data-pd-path>
             {pathEdges.map((e, i) => {
@@ -126,14 +154,18 @@ const nLabel = (place: string) => {
             const p = at(v, n.id);
             const marker =
               n.kind === 'ee' ? (
-                <g transform="translate(-14 -12)" class="pd-cert">
-                  <rect x="0" y="0" width="28" height="22" />
-                  <path d="M5 6 H21 M5 10 H23 M5 14 H15" />
-                  <circle cx="22" cy="18" r="3.5" />
+                <g transform="translate(-16 -13)" class="pd-cert">
+                  <rect class="pd-cert__sheet" x="0" y="0" width="32" height="24" />
+                  <rect class="pd-cert__frame" x="2.5" y="2.5" width="27" height="19" />
+                  <path class="pd-cert__head" d="M6.5 7.5 H18" />
+                  <path class="pd-cert__lines" d="M6.5 11.5 H16 M6.5 15 H13" />
+                  <path class="pd-cert__ribbon" d="M21.6 16.5 L20.4 25.5 L23.2 23.9 L26 25.5 L24.8 16.5" />
+                  <circle class="pd-cert__seal" cx="23.2" cy="14" r="4.4" />
+                  <circle class="pd-cert__core" cx="23.2" cy="14" r="1.9" />
                 </g>
               ) : (
                 <>
-                  {n.id === 'rootDn' && <circle r="13" class="pd-halo" />}
+                  {n.id === 'rootB' && <circle r="13" class="pd-halo" />}
                   <circle r={n.kind === 'root' ? 7 : 6} class="pd-dot" />
                   <circle r={n.kind === 'root' ? 3 : 2.4} class="pd-core" />
                 </>
@@ -155,7 +187,9 @@ const nLabel = (place: string) => {
 
             if (wide) {
               const left = n.side === 'left';
-              const tx = left ? -15 : 15;
+              // The anchor has a halo of radius 13, so its labels sit further out.
+              const gap = n.id === 'rootB' ? 23 : 15;
+              const tx = left ? -gap : gap;
               const anchor = left ? 'end' : 'start';
               return (
                 <g class={nodeCls(n)} data-node={n.id} transform={`translate(${p.x} ${p.y})`}>
@@ -181,7 +215,16 @@ const nLabel = (place: string) => {
             }
 
             const lay = narrowLayout[n.id]!;
-            const l = nLabel(lay.place);
+            const l0 = nLabel(lay.place);
+            // The anchor has a halo of radius 13, so its labels sit further out.
+            const l =
+              n.id !== 'rootB'
+                ? l0
+                : lay.place === 'below'
+                  ? { ...l0, y0: l0.y0 + 8 }
+                  : lay.place === 'above'
+                    ? { ...l0, y0: l0.y0 - 8 }
+                    : { ...l0, x: l0.x + (l0.x < 0 ? -8 : 8) };
             const status = lay.status ?? n.status;
             return (
               <g class={nodeCls(n)} data-node={n.id} transform={`translate(${p.x} ${p.y})`}>
@@ -210,16 +253,16 @@ const nLabel = (place: string) => {
 
 <style>
   /* This artefact keeps the saturated cyan of the original page for the
-     path, which reads best on the dark ground; the relying party takes the
-     yellow of the section titles, so the page keeps one yellow. */
+     path, which reads best on the dark ground. The bands are neutral, so
+     that no position is read as a stage: the receiver is the lightest. */
   .pd {
     margin: 0;
     --pd-cyan: #00b5e2;
     --pd-cyan-50: #6dcff6;
     --pd-origin: #809dbd;
     --pd-transit: #adaebe;
-    --pd-rp: #ffd46a;
-    --pd-rp-75: #ffd46a;
+    --pd-rp: #d5dbe5;
+    --pd-rp-75: #d5dbe5;
   }
 
   .pd__head {
@@ -253,10 +296,13 @@ const nLabel = (place: string) => {
     text-transform: none;
   }
   .pd__status[data-state='eval'] {
-    color: var(--pd-rp-75);
+    color: var(--text-soft);
   }
   .pd__status[data-state='reject'] {
     color: var(--deny);
+  }
+  .pd__status[data-state='alt'] {
+    color: var(--text);
   }
   .pd__status[data-state='found'] {
     color: var(--pd-cyan-50);
@@ -275,17 +321,40 @@ const nLabel = (place: string) => {
     stroke-width: 1;
     stroke-dasharray: 2 5;
   }
+  /* All the text of the drawing is in the face of the other figures. */
   .pd-zone__title {
-    font-family: var(--font-mono);
     font-size: 11px;
-    letter-spacing: 0.14em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
   }
   .pd-zone__sub {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.04em;
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
     fill: var(--text-muted);
   }
+  .pd-zone__sub :global(.pd-lv--hybrid) {
+    fill: var(--hybrid);
+  }
+  .pd-zone__sub :global(.pd-lv--traditional) {
+    fill: var(--classical);
+  }
+
+  /* Two classes, so the dashed outline of the band does not reach the tag. */
+  .pd-zone .pd-zone__tag {
+    stroke: none;
+    stroke-dasharray: none;
+    fill-opacity: 0.14;
+  }
+  .pd-zone--origin .pd-zone__tag {
+    fill: var(--pd-origin);
+  }
+  .pd-zone--transit .pd-zone__tag {
+    fill: var(--pd-transit);
+  }
+  .pd-zone--rp .pd-zone__tag {
+    fill: var(--pd-rp);
+  }
+
   .pd-zone--origin rect {
     stroke: rgba(128, 157, 189, 0.55);
   }
@@ -299,7 +368,7 @@ const nLabel = (place: string) => {
     fill: var(--pd-transit);
   }
   .pd-zone--rp rect {
-    stroke: rgba(255, 212, 106, 0.45);
+    stroke: rgba(213, 219, 229, 0.45);
   }
   .pd-zone--rp .pd-zone__title {
     fill: var(--pd-rp);
@@ -322,10 +391,29 @@ const nLabel = (place: string) => {
     opacity: 0.55;
   }
 
+  /* The candidates, thin and neutral while the search finds them; once the
+     preferred path is drawn over them in cyan, the one it beat is left as a
+     faint dashed trace. */
+  .pd-cand path {
+    fill: none;
+    stroke: var(--text-soft);
+    stroke-width: 1;
+    stroke-linecap: round;
+    opacity: 0.8;
+    transition: opacity 0.6s;
+  }
+  .pd-cand.is-settled path.is-alt {
+    stroke-dasharray: 2 4;
+    opacity: 0.4;
+  }
+  .pd-node.is-passed {
+    opacity: 0.6;
+  }
+
   .pd-path path {
     fill: none;
     stroke: var(--pd-cyan);
-    stroke-width: 1.6;
+    stroke-width: 2.2;
     stroke-linecap: round;
   }
   .pd-path.is-flowing path {
@@ -357,20 +445,44 @@ const nLabel = (place: string) => {
   }
   .pd-halo {
     fill: none;
-    stroke: rgba(255, 212, 106, 0.5);
+    stroke: rgba(213, 219, 229, 0.5);
     stroke-width: 1;
   }
 
-  .pd-cert rect,
-  .pd-cert circle {
+  /* A certificate: a sheet with an inner border, a heading and two lines,
+     and a seal with its ribbon. */
+  .pd-cert__sheet {
     fill: var(--ground);
     stroke: var(--pd-origin);
     stroke-width: 1.1;
   }
-  .pd-cert path {
+  .pd-cert__frame {
     fill: none;
     stroke: var(--pd-origin);
+    stroke-width: 0.6;
+    opacity: 0.5;
+  }
+  .pd-cert__head {
+    stroke: var(--text-soft);
+    stroke-width: 1.6;
+  }
+  .pd-cert__lines {
+    stroke: var(--pd-origin);
     stroke-width: 0.8;
+  }
+  .pd-cert__ribbon {
+    fill: var(--ground);
+    stroke: var(--pd-origin);
+    stroke-width: 0.9;
+    stroke-linejoin: round;
+  }
+  .pd-cert__seal {
+    fill: var(--ground);
+    stroke: var(--pd-origin);
+    stroke-width: 1.1;
+  }
+  .pd-cert__core {
+    fill: var(--pd-origin);
   }
 
   .pd-t {
@@ -384,27 +496,37 @@ const nLabel = (place: string) => {
     fill: var(--pd-rp-75);
   }
   .pd-node--ee .pd-t {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 400;
-    fill: var(--text-soft);
+    fill: var(--pd-origin);
   }
   .pd-f {
-    font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 10.5px;
     fill: var(--text-soft);
   }
+  /* The DNS name in the face and the colour it has everywhere on the site. */
   .pd-node--ee .pd-f {
-    fill: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: var(--dns);
   }
   .pd-k {
+    font-size: 9.5px;
     fill: var(--text-muted);
     letter-spacing: 0.08em;
   }
   .pd-s {
-    font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 10.5px;
     fill: var(--allow);
+  }
+
+  /* Set with set:html, so the tspans carry no scope of their own. */
+  .pd-s :global(.pd-lv--post_quantum) {
+    fill: var(--pq);
+  }
+  .pd-s :global(.pd-lv--hybrid) {
+    fill: var(--hybrid);
+  }
+  .pd-s :global(.pd-lv--traditional) {
+    fill: var(--classical);
   }
 
   .pd-node.is-off {
@@ -444,6 +566,9 @@ const nLabel = (place: string) => {
   .pd[data-playing] .pd-node.is-off.is-in {
     opacity: 0.5;
   }
+  .pd[data-playing] .pd-node.is-passed.is-in {
+    opacity: 0.6;
+  }
 
   .pd__foot {
     display: flex;
@@ -470,7 +595,7 @@ const nLabel = (place: string) => {
   }
 
   /* The dashes run along each segment from its start, the certificate end,
-     towards the relying party's anchor. */
+     towards the anchor of the receiver. */
   @keyframes pd-flow {
     to {
       stroke-dashoffset: -18;
@@ -494,17 +619,18 @@ const nLabel = (place: string) => {
       font-size: 0.62rem;
     }
     .pd-zone__title {
-      font-size: 10.5px;
+      font-size: 10px;
+      letter-spacing: 0.06em;
     }
     .pd-zone__sub {
-      font-size: 9.5px;
+      font-size: 10px;
     }
     .pd-t {
       font-size: 13px;
     }
     .pd-f,
     .pd-s {
-      font-size: 10.5px;
+      font-size: 11px;
     }
   }
 
