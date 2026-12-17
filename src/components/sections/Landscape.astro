@@ -168,7 +168,7 @@ const related = [
         {
           related.map((r, i) => (
             <tr class:list={{ 'is-first': i === 0 || related[i - 1].cap !== r.cap }}>
-              <td data-label="Question" class={`q q--${r.cap.toLowerCase()}`}>{r.cap}</td>
+              <td data-label="Question" class="q"><span class={`tag tag--q q--${r.cap.toLowerCase()}`}>{r.cap}</span></td>
               <th scope="row">
                 {r.who}{' '}
                 {r.refs.map((k, i) => (
@@ -200,9 +200,6 @@ const related = [
     }
     .tbl--related td.q {
       padding-bottom: 0.35rem;
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
     }
     .tbl--related td.q::before,
     .tbl--related td.does::before {
@@ -219,9 +216,13 @@ const related = [
   .authorities th {
     width: 12rem;
   }
+  /* The question as a tag, in the colour of its plane, like the stages of a
+     key elsewhere: a faint tint of its own colour, not bold. */
   .q {
-    font-weight: 600;
     white-space: nowrap;
+  }
+  .tag--q {
+    font-family: var(--font-figure);
   }
   .q--govern {
     color: var(--govern);
