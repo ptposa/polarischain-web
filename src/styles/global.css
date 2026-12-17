@@ -1215,7 +1215,7 @@ a[href^='#ref-'] {
 /* ─── "Where": the components of a formula, one by one ───
    Every displayed formula is followed by the list of its components, as the
    "donde" of the thesis: the symbol in the ink of the formulas, and what it
-   is. On a phone each component stacks over its explanation. */
+   is. */
 .where {
   max-width: var(--measure);
   margin: 0.4rem 0 2rem;
@@ -1270,19 +1270,31 @@ a[href^='#ref-'] {
   border-bottom: 1px solid var(--rule);
 }
 
+/* Only the symbol being defined takes the ink of the formulas. The symbols
+   the explanation cites keep the face of the formulas but the colour of the
+   text, so the eye goes to the one on the left. */
+.where dd .m,
+.where dd .math {
+  color: var(--text);
+}
+
+/* On a phone the list keeps its two columns: the symbol in a narrow column
+   as wide as the longest symbol of the list (up to a cap), a hairline, and
+   the explanation beside it in a slightly smaller size. */
 @media (max-width: 560px) {
   .where dl {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: fit-content(6.6rem) minmax(0, 1fr);
   }
   .where dt {
-    padding-bottom: 0.1rem;
+    padding: 0.55rem 0.75rem 0.55rem 0;
+    font-size: 1.12rem;
+    line-height: 1.35;
   }
   .where dd {
-    padding-top: 0;
-    border-top: 0;
-  }
-  .where dt:last-of-type {
-    border-bottom: 0;
+    padding: 0.55rem 0 0.55rem 0.8rem;
+    border-left: 1px solid var(--rule);
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
 }
 

@@ -9,6 +9,10 @@ interface Props {
 }
 
 const { items, label } = Astro.props;
+
+// A long identifier such as nist_category(u) may break after its
+// underscore, and nowhere else, when the symbol column of a phone is narrow.
+const breakable = (sym: string) => sym.replace(/_(?![^<]*>)/g, '_<wbr>');
 ---
 
 <div class="where" role="group" aria-label={label}>
@@ -17,7 +21,7 @@ const { items, label } = Astro.props;
     {
       items.map(([sym, text, src]) => (
         <>
-          <dt set:html={sym} />
+          <dt set:html={breakable(sym)} />
           <dd>
             <Fragment set:html={text} />
             {src && <span class="src" set:html={src} />}
