@@ -73,12 +73,12 @@ const reachLabel: Record<string, string> = {
 // domains, and also the signature of the log and the authentication of the
 // channel, which the floor does not cover.
 const zones = [
-  { id: 'domains', name: 'Member domains', short: 'Domains', sub: 'keys and what they publish' },
-  { id: 'log', name: 'Common log', short: 'Log', sub: 'entries and checkpoints' },
-  { id: 'witnesses', name: 'Witnesses', short: 'Witnesses', sub: 'co-sign checkpoints' },
-  { id: 'receiver', name: 'Receiver B', short: 'Receiver', sub: 'anchors, policy, decision' },
-  { id: 'channel', name: 'Channel', short: 'Channel', sub: 'the TLS handshake' },
-  { id: 'client', name: 'Client of A', short: 'Client', sub: 'its certificate and chain' },
+  { id: 'domains', name: 'Member domains' },
+  { id: 'log', name: 'Common log' },
+  { id: 'witnesses', name: 'Witnesses' },
+  { id: 'receiver', name: 'Receiver B' },
+  { id: 'channel', name: 'Channel' },
+  { id: 'client', name: 'Client of A' },
 ];
 const zoneName = (id: string) => {
   const n = zones.find((z) => z.id === id)?.name ?? id;
@@ -122,21 +122,110 @@ const hypotheses = [
   <div class="thr" data-thr>
   <div class="zs" hidden data-zs aria-hidden="true">
     <p class="zs__title">Where each adversary strikes, in the ecosystem of figure 5. Point at a card, or tap it.</p>
-    <ol class="zs__list">
-      {
-        zones.map((z) => (
-          <li class="zs__zone" data-zone={z.id}>
-            <span class="zs__name">
-              <span class="zs__long">{z.name}</span>
-              <span class="zs__short">{z.short}</span>
-            </span>
-            <span class="zs__sub">{z.sub}</span>
-          </li>
-        ))
-      }
-    </ol>
-  </div>
 
+    <svg class="svg-fig fig-wide zs__map" viewBox="0 0 960 100">
+      <defs>
+        <marker id="thr-ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path class="arrow" d="M0 1 L10 5 L0 9 z" />
+        </marker>
+      </defs>
+
+      <g data-zone="domains">
+        <text x="10" y="18" class="t-label zs-tt-k">MEMBER DOMAINS</text>
+        <rect class="zs-k" x="10" y="32" width="76" height="34" />
+        <text x="48" y="53" text-anchor="middle" class="t-small">Domain A</text>
+        <rect class="zs-k" x="94" y="32" width="76" height="34" />
+        <text x="132" y="53" text-anchor="middle" class="t-small">Domain B</text>
+        <rect class="zs-k" x="178" y="32" width="76" height="34" />
+        <text x="216" y="53" text-anchor="middle" class="t-small">Domain C</text>
+      </g>
+      <path class="edge zs-ctx" d="M256 49 H284" marker-end="url(#thr-ar)" />
+
+      <g data-zone="log">
+        <rect class="zs-log" x="286" y="18" width="250" height="64" />
+        <text x="298" y="44" class="t-strong zs-tt-log">Common log</text>
+        <text x="298" y="61" class="t-tiny">entries and checkpoints</text>
+      </g>
+      <g data-zone="witnesses">
+        <rect class="zs-wit" x="420" y="28" width="108" height="44" />
+        <text x="474" y="47" text-anchor="middle" class="t-small zs-tt-log">Witnesses</text>
+        <text x="474" y="62" text-anchor="middle" class="t-tiny">co-sign checkpoints</text>
+      </g>
+      <path class="edge zs-ctx" d="M538 49 H566" marker-end="url(#thr-ar)" />
+
+      <g data-zone="receiver">
+        <rect class="box-dash zs-rcv" x="568" y="8" width="236" height="84" />
+        <text x="580" y="24" class="t-label zs-tt-rcv">RECEIVER B</text>
+        <rect class="zs-gov" x="580" y="34" width="106" height="46" />
+        <text x="633" y="54" text-anchor="middle" class="t-small zs-tt-gov">Anchors, policy</text>
+        <text x="633" y="69" text-anchor="middle" class="t-tiny">never published</text>
+        <rect class="zs-dis" x="692" y="34" width="104" height="46" />
+        <text x="744" y="54" text-anchor="middle" class="t-small zs-tt-dis">Server of B</text>
+        <text x="744" y="69" text-anchor="middle" class="t-tiny">decides, records</text>
+      </g>
+
+      <g data-zone="channel">
+        <path class="edge zs-chan" d="M868 57 H798" marker-end="url(#thr-ar)" />
+        <text x="833" y="38" text-anchor="middle" class="t-tiny">TLS</text>
+        <text x="833" y="50" text-anchor="middle" class="t-tiny">handshake</text>
+      </g>
+
+      <g data-zone="client">
+        <rect class="zs-k" x="870" y="35" width="84" height="44" />
+        <text x="912" y="54" text-anchor="middle" class="t-small">Client of A</text>
+        <text x="912" y="69" text-anchor="middle" class="t-tiny">standard TLS</text>
+      </g>
+    </svg>
+
+    <svg class="svg-fig fig-narrow zs__map" viewBox="0 0 380 150">
+      <defs>
+        <marker id="thrn-ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path class="arrow" d="M0 1 L10 5 L0 9 z" />
+        </marker>
+      </defs>
+
+      <g data-zone="domains">
+        <text x="6" y="12" class="t-label zs-tt-k">DOMAINS</text>
+        <rect class="zs-k" x="6" y="20" width="42" height="28" />
+        <text x="27" y="38" text-anchor="middle" class="t-small">A</text>
+        <rect class="zs-k" x="52" y="20" width="42" height="28" />
+        <text x="73" y="38" text-anchor="middle" class="t-small">B</text>
+        <rect class="zs-k" x="98" y="20" width="42" height="28" />
+        <text x="119" y="38" text-anchor="middle" class="t-small">C</text>
+      </g>
+      <path class="edge zs-ctx" d="M142 34 H160" marker-end="url(#thrn-ar)" />
+
+      <g data-zone="log">
+        <rect class="zs-log" x="162" y="6" width="212" height="56" />
+        <text x="172" y="29" class="t-small t-strong zs-tt-log">Common log</text>
+        <text x="172" y="45" class="t-tiny">entries, checkpoints</text>
+      </g>
+      <g data-zone="witnesses">
+        <rect class="zs-wit" x="288" y="14" width="78" height="40" />
+        <text x="327" y="38" text-anchor="middle" class="t-small zs-tt-log">Witnesses</text>
+      </g>
+      <path class="edge zs-ctx" d="M200 62 V78" marker-end="url(#thrn-ar)" />
+
+      <g data-zone="receiver">
+        <rect class="box-dash zs-rcv" x="6" y="80" width="226" height="64" />
+        <text x="16" y="93" class="t-label zs-tt-rcv">RECEIVER B</text>
+        <rect class="zs-gov" x="16" y="100" width="100" height="36" />
+        <text x="66" y="122" text-anchor="middle" class="t-small zs-tt-gov">Anchors, policy</text>
+        <rect class="zs-dis" x="122" y="100" width="100" height="36" />
+        <text x="172" y="122" text-anchor="middle" class="t-small zs-tt-dis">Server of B</text>
+      </g>
+
+      <g data-zone="channel">
+        <path class="edge zs-chan" d="M290 118 H226" marker-end="url(#thrn-ar)" />
+        <text x="258" y="110" text-anchor="middle" class="t-tiny">TLS</text>
+      </g>
+
+      <g data-zone="client">
+        <rect class="zs-k" x="292" y="98" width="82" height="40" />
+        <text x="333" y="122" text-anchor="middle" class="t-small">Client of A</text>
+      </g>
+    </svg>
+  </div>
   <ul class="advs" aria-label="Adversaries considered and the reach of each one">
     {
       adversaries.map((a) => (
@@ -306,8 +395,9 @@ const hypotheses = [
     background: rgba(186, 198, 217, 0.07);
   }
 
-  /* The strip of the ecosystem, after the strip that opens each piece of the
-     model. It stays in view while the cards scroll under it. */
+  /* A miniature of the ecosystem of figure 5, with its pieces and colours.
+     It stays in view while the cards scroll under it; pointing at a card
+     dims what the adversary does not reach, as each step of figure 5 does. */
   .thr {
     max-width: var(--wide);
     margin: 2.6rem 0 0;
@@ -319,7 +409,8 @@ const hypotheses = [
     position: sticky;
     top: var(--header-h);
     z-index: 5;
-    padding: 0.5rem 0 0.2rem;
+    padding: 0.6rem 0 0.7rem;
+    border-bottom: 1px solid var(--rule);
     background: var(--ground);
     font-family: var(--font-figure);
   }
@@ -327,73 +418,95 @@ const hypotheses = [
     display: none;
   }
   .zs__title {
-    margin: 0 0 0.45rem;
+    margin: 0 0 0.5rem;
     font-size: var(--small-size);
     color: var(--text-muted);
   }
-  .zs__list {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .zs__map {
+    display: block;
+    width: 100%;
+    height: auto;
   }
-  .zs__zone {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    padding: 0.35rem clamp(0.5rem, 1vw, 1rem) 0.45rem;
-    border-top: 1px solid var(--rule-strong);
-    transition:
-      border-color 0.25s ease,
-      color 0.25s ease;
-  }
-  .zs__name {
-    font-size: 0.85rem;
-    color: var(--text-soft);
-  }
-  .zs__short {
+  .zs__map.fig-narrow {
     display: none;
+    max-width: 440px;
+    margin-inline: auto;
   }
-  .zs__sub {
-    font-size: 0.74rem;
-    line-height: 1.35;
-    color: var(--text-muted);
-  }
-  .zs.is-pointing .zs__zone:not(.is-on) .zs__name,
-  .zs.is-pointing .zs__zone:not(.is-on) .zs__sub {
-    color: color-mix(in srgb, var(--text-muted) 55%, transparent);
-  }
-  .zs__zone.is-on {
-    border-top: 2px solid var(--brass-soft);
-    padding-top: calc(0.35rem - 1px);
-  }
-  .zs__zone.is-on .zs__name {
-    color: var(--text);
-  }
-  .zs__zone.is-on .zs__sub {
-    color: var(--text-soft);
-  }
-
-  /* On a phone, three zones a row and only their short names. */
   @media (max-width: 719px) {
-    .zs__list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .zs__long,
-    .zs__sub {
+    .zs__map.fig-wide {
       display: none;
     }
-    .zs__short {
-      display: inline;
+    .zs__map.fig-narrow {
+      display: block;
     }
-    .zs__name {
-      font-size: 0.78rem;
-    }
-    .zs__zone {
-      padding: 0.3rem 0.4rem 0.35rem;
+    .zs__title {
+      display: none;
     }
   }
 
+  /* Colour by role, as in figure 5. */
+  .zs-k,
+  .zs-log,
+  .zs-wit,
+  .zs-gov,
+  .zs-dis {
+    fill: var(--ground);
+    stroke-width: 1;
+    transition: stroke-width 0.25s ease;
+  }
+  .zs-k {
+    stroke: var(--ieee-blue-50);
+  }
+  .zs-log {
+    stroke: var(--ieee-teal);
+    stroke-width: 1.2;
+  }
+  .zs-wit {
+    stroke: color-mix(in srgb, var(--ieee-teal) 75%, transparent);
+  }
+  .zs-gov {
+    stroke: var(--govern);
+  }
+  .zs-dis {
+    stroke: var(--discover);
+  }
+  .zs-rcv {
+    stroke: color-mix(in srgb, var(--sky) 45%, transparent);
+  }
+  .svg-fig .zs-tt-k {
+    fill: var(--ieee-blue-25);
+  }
+  .svg-fig .zs-tt-log {
+    fill: var(--ieee-teal-50);
+  }
+  .svg-fig .zs-tt-rcv {
+    fill: var(--sky);
+  }
+  .svg-fig .zs-tt-gov {
+    fill: var(--govern);
+  }
+  .svg-fig .zs-tt-dis {
+    fill: var(--discover);
+  }
 
+  /* Pointing at a card: what it does not reach fades, what it reaches stays
+     and its borders thicken; the channel, a mere arrow, turns brass. */
+  .zs [data-zone],
+  .zs .zs-ctx {
+    transition: opacity 0.3s ease;
+  }
+  .zs.is-pointing [data-zone]:not(.is-on),
+  .zs.is-pointing .zs-ctx {
+    opacity: 0.16;
+  }
+  .zs [data-zone].is-on rect:not(.zs-rcv) {
+    stroke-width: 1.8;
+  }
+  .zs [data-zone].is-on .zs-rcv {
+    stroke: var(--sky);
+  }
+  .zs [data-zone='channel'].is-on .zs-chan {
+    stroke: var(--brass-soft);
+    stroke-width: 1.8;
+  }
 </style>
