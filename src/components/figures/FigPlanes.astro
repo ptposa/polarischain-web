@@ -13,6 +13,9 @@
     <marker id="pl-ard" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
       <path class="arrow-deny" d="M0 1 L10 5 L0 9 z" />
     </marker>
+    <marker id="pl-arp" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path class="arrow-path" d="M0 1 L10 5 L0 9 z" />
+    </marker>
     <marker id="pl-ara" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
       <path class="arrow-accent" d="M0 1 L10 5 L0 9 z" />
     </marker>
@@ -127,7 +130,7 @@
   <text x="20" y="297" class="t-tiny">of its private key</text>
   <text x="10" y="336" class="t-label">Outside domain B</text>
 
-  <path class="edge-path" d="M145 258 H193" />
+  <path class="edge-path" d="M145 258 H193" marker-end="url(#pl-arp)" />
 </svg>
 
 <svg class="svg-fig fig-narrow" viewBox="0 0 360 612" role="img" aria-labelledby="pln-t">
@@ -152,29 +155,29 @@
   <rect class="box-plain" x="12" y="110" width="336" height="228" />
   <text x="24" y="128" class="t-label">Execution plane · in the handshake</text>
 
-  <rect class="box-discover" x="24" y="142" width="312" height="48" />
-  <text x="36" y="162" class="t-strong">PEP · server TLS endpoint</text>
-  <text x="36" y="180" class="t-tiny">client-certificate callback, returns a boolean</text>
+  <rect class="box-discover" x="40" y="142" width="296" height="48" />
+  <text x="52" y="162" class="t-strong">PEP · server TLS endpoint</text>
+  <text x="52" y="180" class="t-tiny">client-certificate callback, returns a boolean</text>
 
-  <path class="edge" d="M110 190 V206" marker-end="url(#pln-ar)" />
+  <path class="edge" d="M118 190 V206" marker-end="url(#pln-ar)" />
   <path class="edge" d="M250 210 V194" marker-end="url(#pln-ar)" />
-  <text x="116" y="203" class="t-tiny">query</text>
+  <text x="124" y="203" class="t-tiny">query</text>
   <text x="256" y="206" class="t-tiny">verdict</text>
 
-  <rect class="box" x="24" y="210" width="312" height="42" />
-  <text x="36" y="228" class="t-strong">Selector and validator (PDP)</text>
-  <text x="36" y="244" class="t-tiny">in process, no network, no disk</text>
+  <rect class="box" x="40" y="210" width="296" height="42" />
+  <text x="52" y="228" class="t-strong">Selector and validator (PDP)</text>
+  <text x="52" y="244" class="t-tiny">in process, no network, no disk</text>
 
-  <rect class="box-strong" x="24" y="258" width="300" height="26" />
-  <text x="36" y="275" class="t-small">Local G|t and π<tspan dy="2" font-size="8.5">B</tspan><tspan dy="-2">, in memory</tspan></text>
+  <rect class="box-strong" x="40" y="258" width="284" height="26" />
+  <text x="52" y="275" class="t-small">Local G|t and π<tspan dy="2" font-size="8.5">B</tspan><tspan dy="-2">, in memory</tspan></text>
 
-  <rect class="box" x="24" y="292" width="150" height="38" />
-  <text x="36" y="309" class="t-strong">Internal service</text>
-  <text x="36" y="323" class="t-tiny">admitted peers only</text>
-  <path class="edge-path" d="M18 166 V311 H20" />
-  <text x="184" y="306" class="t-tiny t-deny">denied if validation fails,</text>
-  <text x="184" y="319" class="t-tiny t-deny">evidence is missing or</text>
-  <text x="184" y="332" class="t-tiny t-deny">the path differs</text>
+  <rect class="box" x="40" y="292" width="140" height="38" />
+  <text x="52" y="309" class="t-strong">Internal service</text>
+  <text x="52" y="323" class="t-tiny">admitted peers only</text>
+  <path class="edge-path" d="M40 166 H26 V311 H38" marker-end="url(#pln-ara)" />
+  <text x="190" y="306" class="t-tiny t-deny">denied if validation fails,</text>
+  <text x="190" y="319" class="t-tiny t-deny">evidence is missing or</text>
+  <text x="190" y="332" class="t-tiny t-deny">the path differs</text>
 
   <rect class="band" x="12" y="346" width="336" height="36" />
   <text x="24" y="361" class="t-tiny" style="fill:var(--fig-text)">Frontier · no call to governance in the handshake</text>
