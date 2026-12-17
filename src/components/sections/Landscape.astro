@@ -58,7 +58,7 @@ const related = [
     refs: ['Paul2022', 'RFC8879', 'MTC'],
   },
 ];
-------
+---
 
 <Chapter id="landscape" num="2" kicker="Where federation stands" title="Trust already crosses domains, along paths nobody chose">
   <div class="prose">
@@ -235,8 +235,36 @@ const related = [
   }
   /* Transition takes the shared neutral tag, .tag--transition. */
   @media (max-width: 640px) {
+    /* Table 1 stays a table on phones, as Table 3 does: the authority in a
+       narrow column and what it accepts beside it, without a label. */
+    .authorities {
+      display: table;
+    }
+    .authorities caption {
+      display: table-caption;
+    }
+    .authorities tbody {
+      display: table-row-group;
+    }
+    .authorities tr {
+      display: table-row;
+    }
+    .authorities th,
+    .authorities td {
+      display: table-cell;
+      padding: 0.65rem 0;
+      vertical-align: top;
+    }
     .authorities th {
-      width: 100%;
+      width: 30%;
+      padding-right: 1rem;
+      font-size: 0.875rem;
+    }
+    .authorities td[data-label]::before {
+      content: none;
+    }
+    .authorities tbody tr + tr > * {
+      border-top: 1px solid var(--rule);
     }
   }
 </style>
