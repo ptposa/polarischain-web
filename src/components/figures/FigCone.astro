@@ -147,13 +147,13 @@ const ORANGE = '#f0893a';
          subgraph, but only a certificate from an anchor would let it into the cone. -->
     <text x="48" y="92" class="t-label">DOMAIN M</text>
     <text x="48" y="106" class="t-tiny">B does not reach its keys</text>
-    <rect class="box" x="44" y="118" width="120" height="40" />
+    <rect class="box-pq" x="44" y="118" width="120" height="40" />
     <text x="104" y="135" text-anchor="middle">Root M</text>
-    <text x="104" y="150" text-anchor="middle" class="t-tiny">(post_quantum, 3)</text>
-    <rect class="box" x="44" y="180" width="120" height="54" />
+    <text x="104" y="150" text-anchor="middle" class="t-tiny cn-pq-t">(post_quantum, 3)</text>
+    <rect class="box-pq" x="44" y="180" width="120" height="54" />
     <text x="104" y="197" text-anchor="middle">Key K&#8242;</text>
     <text x="104" y="211" text-anchor="middle" class="t-tiny">named Intermediate A</text>
-    <text x="104" y="226" text-anchor="middle" class="t-tiny">(post_quantum, 3)</text>
+    <text x="104" y="226" text-anchor="middle" class="t-tiny cn-pq-t">(post_quantum, 3)</text>
     <rect class="box" x="44" y="256" width="120" height="66" />
     <text x="104" y="273" text-anchor="middle">Revocation list</text>
     <text x="104" y="288" text-anchor="middle" class="t-tiny">signed with K&#8242;,</text>
@@ -273,13 +273,13 @@ const ORANGE = '#f0893a';
 
     <text x="22" y="398" class="t-label">DOMAIN M</text>
     <text x="22" y="411" class="t-tiny">B does not reach its keys</text>
-    <rect class="box" x="16" y="420" width="96" height="40" />
+    <rect class="box-pq" x="16" y="420" width="96" height="40" />
     <text x="64" y="437" text-anchor="middle">Root M</text>
-    <text x="64" y="451" text-anchor="middle" class="t-tiny">(post_quantum, 3)</text>
-    <rect class="box" x="128" y="420" width="100" height="54" />
+    <text x="64" y="451" text-anchor="middle" class="t-tiny cn-pq-t">(post_quantum, 3)</text>
+    <rect class="box-pq" x="128" y="420" width="100" height="54" />
     <text x="178" y="437" text-anchor="middle">Key K&#8242;</text>
     <text x="178" y="451" text-anchor="middle" class="t-tiny">named Int. A</text>
-    <text x="178" y="465" text-anchor="middle" class="t-tiny">(post_quantum, 3)</text>
+    <text x="178" y="465" text-anchor="middle" class="t-tiny cn-pq-t">(post_quantum, 3)</text>
     <rect class="box" x="244" y="420" width="116" height="66" />
     <text x="302" y="437" text-anchor="middle">Revocation list</text>
     <text x="302" y="451" text-anchor="middle" class="t-tiny">signed with K&#8242;,</text>
@@ -529,6 +529,11 @@ const ORANGE = '#f0893a';
     margin-bottom: 0.3rem;
     color: var(--text-muted);
   }
+  /* Post-quantum in violet, as everywhere on the site. */
+  .svg-fig .cn-pq-t {
+    fill: var(--pq);
+  }
+
   .cn__hint {
     flex: 1 1 18rem;
     align-self: flex-end;
