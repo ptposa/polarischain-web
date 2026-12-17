@@ -195,25 +195,20 @@ export const crossEdges: [string, string][] = [
   ['bridge', 'intB'],
 ];
 
-/** The stage of each domain, as in Table 7: A traditional, B hybrid, C post-quantum. */
-export type Stage = 'traditional' | 'hybrid' | 'post_quantum';
-
-export const zones: { id: Zone; y: number; h: number; title: string; sub: string; stage: Stage }[] = [
+export const zones: { id: Zone; y: number; h: number; title: string; sub: string }[] = [
   {
     id: 'origin',
     y: 16,
     h: 214,
     title: 'DOMAIN A · altair.example',
     sub: 'Migrating · root still traditional',
-    stage: 'traditional',
   },
   {
     id: 'transit',
     y: 246,
     h: 176,
     title: 'OTHER DOMAINS · C ‥',
-    sub: 'C post-quantum · more of the federation',
-    stage: 'post_quantum',
+    sub: 'More domains of the federation',
   },
   {
     id: 'rp',
@@ -221,7 +216,6 @@ export const zones: { id: Zone; y: number; h: number; title: string; sub: string
     h: 186,
     title: 'RECEIVER · DOMAIN B',
     sub: 'Floor τ = (hybrid, 0) · validator',
-    stage: 'hybrid',
   },
 ];
 
@@ -245,8 +239,8 @@ export const narrowLayout: Record<string, { x: number; y: number; place: Place; 
 /** Latent edges left out of the narrow scene, where they would cross labels. */
 export const narrowSkip: [string, string][] = [['bridge', 'intB']];
 
-export const narrowZones: { id: Zone; y: number; h: number; title: string; sub: string; stage: Stage }[] = [
-  { id: 'origin', y: 8, h: 214, title: 'DOMAIN A', sub: 'migrating · root traditional', stage: 'traditional' },
-  { id: 'transit', y: 230, h: 164, title: 'OTHER DOMAINS', sub: 'C post-quantum ‥', stage: 'post_quantum' },
-  { id: 'rp', y: 402, h: 214, title: 'RECEIVER B', sub: 'τ = (hybrid, 0)', stage: 'hybrid' },
+export const narrowZones: { id: Zone; y: number; h: number; title: string; sub: string }[] = [
+  { id: 'origin', y: 8, h: 214, title: 'DOMAIN A', sub: 'migrating · root traditional' },
+  { id: 'transit', y: 230, h: 164, title: 'OTHER DOMAINS', sub: 'C ‥' },
+  { id: 'rp', y: 402, h: 214, title: 'RECEIVER B', sub: 'τ = (hybrid, 0)' },
 ];

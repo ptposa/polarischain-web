@@ -105,10 +105,16 @@ function setup(root: HTMLElement): void {
     return true;
   }
 
-  function drawSeg(i: number, ms: number, runId: number, set = segs): Promise<boolean> {
+  function drawSeg(
+    i: number,
+    ms: number,
+    runId: number,
+    set = segs,
+    ease = 'cubic-bezier(.4,0,.2,1)',
+  ): Promise<boolean> {
     const s = set[i];
     if (!s) return Promise.resolve(true);
-    s.style.transition = `stroke-dashoffset ${ms}ms cubic-bezier(.4,0,.2,1)`;
+    s.style.transition = `stroke-dashoffset ${ms}ms ${ease}`;
     s.style.strokeDashoffset = '0';
     return wait(ms, runId);
   }
@@ -198,8 +204,12 @@ function setup(root: HTMLElement): void {
     });
     candG?.classList.add('is-settled');
     node('intC')?.classList.add('is-passed');
+    // At an even pace, so the selected path reads as one stroke: each
+    // segment takes time in proportion to its length.
+    if (!(await wait(500, id))) return;
     for (let i = 0; i < segs.length; i++) {
-      if (!(await step(() => drawSeg(i, 380, id)))) return;
+      const ms = Math.max(400, Number(segs[i]!.dataset.len ?? 0) * 4.5);
+      if (!(await step(() => drawSeg(i, ms, id, segs, 'linear')))) return;
     }
     if (!(await wait(300, id))) return;
 
