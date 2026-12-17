@@ -1,12 +1,15 @@
 /**
  * Scene of the "Federated path discovery" artefact.
  *
- * A server in the origin domain D0 presents its certificate to a relying
- * party in Dn, a hybrid domain with floor tau = (hybrid, 0). The discovery climbs
- * from the end-entity certificate to the relying party's own anchor. Crossings
- * between domains are always between intermediate CAs, never from a root, so
- * the origin root stays off the path: the relying party never has to trust it.
- * A candidate through a traditional intermediate in D2 falls below the floor.
+ * The use case of the site after the third step of section 7, in a federation
+ * with more domains. The client of A presents its certificate to receiver B,
+ * whose floor is tau = (hybrid, 0). A has given Intermediate A and Issuing A
+ * new hybrid keys, and its root is still traditional. From Intermediate A'
+ * three candidates lead to B: a traditional bridge, which the floor prunes;
+ * domain C, admissible but with two crossings; and the cross-certificate that
+ * Intermediate B issued to Intermediate A', admissible with one crossing,
+ * which the receiver prefers because it costs less. Crossings always link
+ * intermediate CAs, so the root of A stays off the path.
  */
 
 export type Zone = 'origin' | 'transit' | 'rp';
@@ -38,10 +41,10 @@ export const sceneNodes: SceneNode[] = [
     zone: 'origin',
     side: 'right',
     kind: 'ee',
-    title: 'End-entity',
-    domain: 'D₀',
-    role: 'server.c.lab',
-    alg: 'ML-DSA-65',
+    title: 'Client of A',
+    domain: 'A',
+    role: 'erp.ops.altair.example',
+    alg: 'P-384 + ML-DSA-65',
     status: '',
   },
   {
@@ -51,124 +54,131 @@ export const sceneNodes: SceneNode[] = [
     zone: 'origin',
     side: 'right',
     kind: 'ca',
-    title: 'Issuing CA',
-    domain: 'D₀',
-    role: 'End-entity issuance',
-    alg: 'ML-DSA-65',
-    status: '✓ (post_quantum, 3) ⪰ τ',
+    title: 'Issuing A′',
+    domain: 'A',
+    role: 'Client issuance',
+    alg: 'P-384 + ML-DSA-65',
+    status: '✓ (hybrid, 3) ⪰ τ',
   },
   {
-    id: 'intD0',
+    id: 'intA',
     x: 300,
     y: 132,
     zone: 'origin',
     side: 'left',
     kind: 'ca',
-    title: 'Intermediate CA',
-    domain: 'D₀',
-    role: 'Subordinate CA',
-    alg: 'ML-DSA-65',
-    status: '✓ (post_quantum, 3) ⪰ τ',
+    title: 'Intermediate A′',
+    domain: 'A',
+    role: 'New hybrid key',
+    alg: 'P-384 + ML-DSA-65',
+    status: '✓ (hybrid, 3) ⪰ τ',
   },
   {
-    id: 'rootD0',
+    id: 'rootA',
     x: 470,
     y: 132,
     zone: 'origin',
     side: 'right',
     kind: 'root',
-    title: 'Root CA',
-    domain: 'D₀',
-    role: 'Internal root',
-    alg: 'ML-DSA-87',
+    title: 'Root A',
+    domain: 'A',
+    role: 'Root, not migrated',
+    alg: 'ECDSA P-384',
     status: 'not on the path',
     offPath: true,
   },
   {
-    id: 'intD1',
+    id: 'intC',
     x: 300,
     y: 324,
     zone: 'transit',
     side: 'left',
     kind: 'ca',
-    title: 'Intermediate CA',
-    domain: 'D₁',
-    role: 'Federated transit',
+    title: 'Intermediate C',
+    domain: 'C',
+    role: 'Cross-certified by B',
     alg: 'P-384 + ML-DSA-65',
     status: '✓ (hybrid, 3) ⪰ τ',
   },
   {
-    id: 'intD2',
+    id: 'bridge',
     x: 500,
     y: 334,
     zone: 'transit',
     side: 'right',
     kind: 'ca',
-    title: 'Intermediate CA',
-    domain: 'D₂',
-    role: 'Federated transit',
-    alg: 'RSA-2048',
+    title: 'Bridge CA',
+    domain: 'federation bridge',
+    role: 'Bridges A′ and B',
+    alg: 'ECDSA P-384',
     status: '✕ traditional, below τ',
     rejected: true,
   },
   {
-    id: 'intDn',
+    id: 'intB',
     x: 452,
     y: 498,
     zone: 'rp',
     side: 'right',
     kind: 'ca',
-    title: 'Intermediate CA',
-    domain: 'Dₙ',
-    role: 'Subordinate CA',
+    title: 'Intermediate B',
+    domain: 'B',
+    role: 'Issues the cross-certificates',
     alg: 'P-384 + ML-DSA-65',
     status: '✓ (hybrid, 3) ⪰ τ',
   },
   {
-    id: 'rootDn',
+    id: 'rootB',
     x: 230,
     y: 538,
     zone: 'rp',
     side: 'left',
     kind: 'root',
-    title: 'Root CA',
-    domain: 'Dₙ',
+    title: 'Root B',
+    domain: 'B',
     role: 'Trust anchor',
     alg: 'P-384 + ML-DSA-65',
-    status: '✓ anchor of the relying party',
+    status: '✓ anchor of B',
   },
 ];
 
-/** The admissible path, drawn segment by segment from the certificate up. */
+/** The selected path, drawn segment by segment from the certificate up. */
 export const pathEdges: [string, string][] = [
   ['ee', 'issuing'],
-  ['issuing', 'intD0'],
-  ['intD0', 'intD1'],
-  ['intD1', 'intDn'],
-  ['intDn', 'rootDn'],
+  ['issuing', 'intA'],
+  ['intA', 'intB'],
+  ['intB', 'rootB'],
+];
+
+/** An admissible path the receiver does not prefer: it crosses one boundary more. */
+export const altEdges: [string, string][] = [
+  ['intA', 'intC'],
+  ['intC', 'intB'],
 ];
 
 /** Every certificate relation in the scene, drawn faintly from the start. */
 export const latentEdges: [string, string][] = [
   ['ee', 'issuing'],
-  ['issuing', 'intD0'],
-  ['intD0', 'rootD0'],
-  ['intD0', 'intD1'],
-  ['intD0', 'intD2'],
-  ['intD2', 'intDn'],
-  ['intD1', 'intDn'],
-  ['intDn', 'rootDn'],
+  ['issuing', 'intA'],
+  ['intA', 'rootA'],
+  ['intA', 'intC'],
+  ['intA', 'bridge'],
+  ['intA', 'intB'],
+  ['bridge', 'intB'],
+  ['intC', 'intB'],
+  ['intB', 'rootB'],
 ];
 
 /** The candidate that the floor drops. */
-export const rejectedEdge: [string, string] = ['intD0', 'intD2'];
+export const rejectedEdge: [string, string] = ['intA', 'bridge'];
 
 /** Which edges cross a domain boundary: they are cross-certificates. */
 export const crossEdges: [string, string][] = [
-  ['intD0', 'intD1'],
-  ['intD1', 'intDn'],
-  ['intD0', 'intD2'],
-  ['intD2', 'intDn'],
+  ['intA', 'intB'],
+  ['intA', 'intC'],
+  ['intC', 'intB'],
+  ['intA', 'bridge'],
+  ['bridge', 'intB'],
 ];
 
 export const zones: { id: Zone; y: number; h: number; title: string; sub: string }[] = [
@@ -176,21 +186,21 @@ export const zones: { id: Zone; y: number; h: number; title: string; sub: string
     id: 'origin',
     y: 16,
     h: 214,
-    title: 'ORIGIN DOMAIN · D₀',
-    sub: 'Post-quantum · issuer of the certificate',
+    title: 'DOMAIN A · altair.example',
+    sub: 'New hybrid keys for its CAs · root still traditional',
   },
   {
     id: 'transit',
     y: 246,
     h: 176,
-    title: 'FEDERATION TRANSIT · D₁ ‥ Dₙ₋₁',
-    sub: 'Intermediate domains',
+    title: 'OTHER DOMAINS · C ‥',
+    sub: 'More domains of the federation',
   },
   {
     id: 'rp',
     y: 438,
     h: 186,
-    title: 'RELYING-PARTY DOMAIN · Dₙ',
+    title: 'RECEIVER · DOMAIN B',
     sub: 'Hybrid · floor τ = (hybrid, 0) · validator',
   },
 ];
@@ -202,21 +212,21 @@ export const zones: { id: Zone; y: number; h: number; title: string; sub: string
 export type Place = 'left' | 'right' | 'below' | 'above';
 
 export const narrowLayout: Record<string, { x: number; y: number; place: Place; status?: string }> = {
-  ee: { x: 70, y: 110, place: 'below' },
+  ee: { x: 84, y: 110, place: 'below' },
   issuing: { x: 176, y: 70, place: 'right' },
-  intD0: { x: 176, y: 150, place: 'left' },
-  rootD0: { x: 316, y: 140, place: 'below' },
-  intD1: { x: 176, y: 318, place: 'left' },
-  intD2: { x: 292, y: 298, place: 'below' },
-  intDn: { x: 176, y: 474, place: 'left' },
-  rootDn: { x: 296, y: 544, place: 'below', status: '✓ relying-party anchor' },
+  intA: { x: 176, y: 150, place: 'left' },
+  rootA: { x: 316, y: 140, place: 'below' },
+  intC: { x: 84, y: 300, place: 'below' },
+  bridge: { x: 292, y: 298, place: 'below' },
+  intB: { x: 176, y: 474, place: 'left' },
+  rootB: { x: 296, y: 544, place: 'below' },
 };
 
 /** Latent edges left out of the narrow scene, where they would cross labels. */
-export const narrowSkip: [string, string][] = [['intD2', 'intDn']];
+export const narrowSkip: [string, string][] = [['bridge', 'intB']];
 
 export const narrowZones: { id: Zone; y: number; h: number; title: string; sub: string }[] = [
-  { id: 'origin', y: 8, h: 214, title: 'ORIGIN · D₀', sub: 'post-quantum · issuer' },
-  { id: 'transit', y: 230, h: 164, title: 'TRANSIT · D₁ ‥ Dₙ₋₁', sub: 'intermediate domains' },
-  { id: 'rp', y: 402, h: 214, title: 'RELYING PARTY · Dₙ', sub: 'hybrid · τ = (hybrid, 0)' },
+  { id: 'origin', y: 8, h: 214, title: 'DOMAIN A', sub: 'new hybrid CAs · root traditional' },
+  { id: 'transit', y: 230, h: 164, title: 'OTHER DOMAINS · C ‥', sub: 'more of the federation' },
+  { id: 'rp', y: 402, h: 214, title: 'RECEIVER B', sub: 'τ = (hybrid, 0)' },
 ];

@@ -10,7 +10,7 @@ const steps = [
   },
   {
     title: 'Admit',
-    text: 'The search walks only the receiver’s subgraph: every key at or above the floor <span class="m">τ<sub>d</sub></span>, <span class="m">Φ</span> composed edge by edge, the purposes <span class="m">σ<sub>d</sub></span> allowed, and every certificate held good by the list of the key that issued it, entitled to sign it on that path.',
+    text: 'The search walks only the receiver’s subgraph: every key at or above the floor <span class="m">τ<sub>d</sub></span> as in <a class="eqref" href="#eq-5">(5)</a>, <span class="m">Φ</span> composed edge by edge, the purposes <span class="m">σ<sub>d</sub></span> allowed, and every certificate held good by the list of the key that issued it, entitled to sign it on that path.',
   },
   {
     title: 'Prefer',
@@ -41,13 +41,16 @@ const steps = [
       <li class="steps__note">
         <p class="small">
           Crossings always link intermediate CAs, so the root of the origin domain is never on the path and{' '}
-          <strong>the relying party does not need to trust it</strong>.
+          <strong>the receiver does not need to trust it</strong>.
         </p>
       </li>
     </ol>
 
     <div class="hiw__live">
       <PathDiscovery />
+      <p class="hiw__case">
+        The use case after the third step of <a href="#transition">section 7</a>, in a federation with more domains: the floor prunes the bridge, the path through C is admissible but crosses one boundary more, and B prefers the cross-certificate of Intermediate B.
+      </p>
     </div>
   </div>
 </Chapter>
@@ -63,6 +66,14 @@ const steps = [
 
   .hiw__live {
     min-width: 0;
+  }
+  .hiw__case {
+    max-width: 34rem;
+    margin: 1rem auto 0;
+    font-family: var(--font-figure);
+    font-size: var(--small-size);
+    line-height: 1.5;
+    color: var(--text-muted);
   }
 
   .steps {

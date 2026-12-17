@@ -2,6 +2,7 @@
 import {
   sceneNodes,
   pathEdges,
+  altEdges,
   latentEdges,
   rejectedEdge,
   crossEdges,
@@ -50,7 +51,7 @@ const nodeCls = (n: (typeof sceneNodes)[number]) =>
     `pd-node--${n.kind}`,
     n.offPath ? 'is-off' : '',
     n.rejected ? 'is-rejected' : '',
-    n.id === 'rootDn' ? 'is-anchor' : '',
+    n.id === 'rootB' ? 'is-anchor' : '',
   ].join(' ');
 
 /** Label geometry for the narrow drawing. */
@@ -89,15 +90,16 @@ const nLabel = (place: string) => {
           role="img"
           aria-labelledby={`pd-t-${v} pd-d-${v}`}
         >
-          <title id={`pd-t-${v}`}>Federated path discovery across three trust zones</title>
+          <title id={`pd-t-${v}`}>Federated path discovery from the client of A to receiver B</title>
           <desc id={`pd-d-${v}`}>
-            A server in the origin domain D0 presents its certificate to a relying party in the
-            hybrid domain Dn, whose cryptographic floor is (hybrid, 0). The discovery climbs from the certificate
-            through the issuing and intermediate CAs of D0, crosses to an intermediate CA of D1 and
-            then to an intermediate CA of Dn, and ends at the relying party's own root, its trust
-            anchor. Every crossing links intermediate CAs. The root of D0 is not on the path. A
-            candidate through a traditional RSA-2048 intermediate of D2 is pruned, because that key is
-            below the receiver’s cryptographic floor.
+            The client erp.ops.altair.example of domain A presents its certificate to receiver B, whose
+            cryptographic floor is (hybrid, 0). The discovery climbs from the certificate through Issuing A′
+            and Intermediate A′, the new hybrid keys of A. From there three candidates lead to B. The one
+            through a traditional bridge CA is pruned, because that key is below the floor. The one through
+            Intermediate C of domain C is admissible but crosses two boundaries. The one through the
+            cross-certificate that Intermediate B issued to Intermediate A′ is admissible with one crossing,
+            costs less, and is the one the receiver prefers. It ends at Root B, the anchor of B. Root A, still
+            traditional, is not on the path.
           </desc>
 
           {zs.map((z) => (
@@ -120,6 +122,13 @@ const nLabel = (place: string) => {
 
           <path class="pd-reject" d={reject.d} data-pd-reject data-len={reject.len.toFixed(1)} />
 
+          <g class="pd-alt is-passed" data-pd-alt>
+            {altEdges.map((e, i) => {
+              const s = seg(v, e);
+              return <path d={s.d} data-alt={i} data-len={s.len.toFixed(1)} />;
+            })}
+          </g>
+
           <g class="pd-path is-flowing" data-pd-path>
             {pathEdges.map((e, i) => {
               const s = seg(v, e);
@@ -138,7 +147,7 @@ const nLabel = (place: string) => {
                 </g>
               ) : (
                 <>
-                  {n.id === 'rootDn' && <circle r="13" class="pd-halo" />}
+                  {n.id === 'rootB' && <circle r="13" class="pd-halo" />}
                   <circle r={n.kind === 'root' ? 7 : 6} class="pd-dot" />
                   <circle r={n.kind === 'root' ? 3 : 2.4} class="pd-core" />
                 </>
@@ -215,7 +224,7 @@ const nLabel = (place: string) => {
 
 <style>
   /* This artefact keeps the saturated cyan of the original page for the
-     path, which reads best on the dark ground; the relying party takes the
+     path, which reads best on the dark ground; the receiver takes the
      yellow of the section titles, so the page keeps one yellow. */
   .pd {
     margin: 0;
@@ -262,6 +271,10 @@ const nLabel = (place: string) => {
   }
   .pd__status[data-state='reject'] {
     color: var(--deny);
+  }
+  .pd__status[data-state='alt'] {
+    color: var(--pd-cyan-50);
+    opacity: 0.75;
   }
   .pd__status[data-state='found'] {
     color: var(--pd-cyan-50);
@@ -325,6 +338,23 @@ const nLabel = (place: string) => {
     stroke-width: 1.2;
     stroke-dasharray: 3 4;
     opacity: 0.55;
+  }
+
+  /* An admissible path the receiver does not prefer: drawn in the light
+     cyan while it is found, then left as a faint dashed trace. */
+  .pd-alt path {
+    fill: none;
+    stroke: var(--pd-cyan-50);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    transition: opacity 0.6s;
+  }
+  .pd-alt.is-passed path {
+    stroke-dasharray: 2 4;
+    opacity: 0.45;
+  }
+  .pd-node.is-passed {
+    opacity: 0.6;
   }
 
   .pd-path path {
@@ -457,6 +487,9 @@ const nLabel = (place: string) => {
   .pd[data-playing] .pd-node.is-off.is-in {
     opacity: 0.5;
   }
+  .pd[data-playing] .pd-node.is-passed.is-in {
+    opacity: 0.6;
+  }
 
   .pd__foot {
     display: flex;
@@ -483,7 +516,7 @@ const nLabel = (place: string) => {
   }
 
   /* The dashes run along each segment from its start, the certificate end,
-     towards the relying party's anchor. */
+     towards the anchor of the receiver. */
   @keyframes pd-flow {
     to {
       stroke-dashoffset: -18;
