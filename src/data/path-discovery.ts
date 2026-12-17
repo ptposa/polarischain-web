@@ -6,7 +6,7 @@
  * whose floor is tau = (hybrid, 0). A has given Intermediate A and Issuing A
  * new hybrid keys, and its root is still traditional. From Intermediate A'
  * three candidates lead to B: a traditional bridge, which the floor prunes;
- * domain C, admissible but with two crossings; and the cross-certificate that
+ * the post-quantum domain C, admissible but with two crossings; and the cross-certificate that
  * Intermediate B issued to Intermediate A', admissible with one crossing,
  * which the receiver prefers because it costs less. Crossings always link
  * intermediate CAs, so the root of A stays off the path.
@@ -31,6 +31,8 @@ export interface SceneNode {
   /** Shown but never reached by the discovery. */
   offPath?: boolean;
   rejected?: boolean;
+  /** Admissible, but on the path the receiver does not prefer. */
+  alternative?: boolean;
 }
 
 export const sceneNodes: SceneNode[] = [
@@ -97,8 +99,9 @@ export const sceneNodes: SceneNode[] = [
     title: 'Intermediate C',
     domain: 'C',
     role: 'Cross-certified by B',
-    alg: 'P-384 + ML-DSA-65',
-    status: '✓ (hybrid, 3) ⪰ τ',
+    alg: 'ML-DSA-65',
+    status: '✓ (post_quantum, 3) ⪰ τ',
+    alternative: true,
   },
   {
     id: 'bridge',
@@ -156,6 +159,17 @@ export const altEdges: [string, string][] = [
   ['intC', 'intB'],
 ];
 
+/** The candidates in the order the discovery finds them, drawn thin; once
+ *  both admissible paths are known, the preferred one is drawn over them. */
+export const candEdges: [string, string][] = [
+  ['ee', 'issuing'],
+  ['issuing', 'intA'],
+  ['intA', 'intC'],
+  ['intC', 'intB'],
+  ['intA', 'intB'],
+  ['intB', 'rootB'],
+];
+
 /** Every certificate relation in the scene, drawn faintly from the start. */
 export const latentEdges: [string, string][] = [
   ['ee', 'issuing'],
@@ -181,27 +195,33 @@ export const crossEdges: [string, string][] = [
   ['bridge', 'intB'],
 ];
 
-export const zones: { id: Zone; y: number; h: number; title: string; sub: string }[] = [
+/** The stage of each domain, as in Table 7: A traditional, B hybrid, C post-quantum. */
+export type Stage = 'traditional' | 'hybrid' | 'post_quantum';
+
+export const zones: { id: Zone; y: number; h: number; title: string; sub: string; stage: Stage }[] = [
   {
     id: 'origin',
     y: 16,
     h: 214,
     title: 'DOMAIN A · altair.example',
-    sub: 'New hybrid CAs · root still traditional',
+    sub: 'Migrating · root still traditional',
+    stage: 'traditional',
   },
   {
     id: 'transit',
     y: 246,
     h: 176,
     title: 'OTHER DOMAINS · C ‥',
-    sub: 'More domains of the federation',
+    sub: 'C post-quantum · more of the federation',
+    stage: 'post_quantum',
   },
   {
     id: 'rp',
     y: 438,
     h: 186,
     title: 'RECEIVER · DOMAIN B',
-    sub: 'Hybrid · floor τ = (hybrid, 0) · validator',
+    sub: 'Floor τ = (hybrid, 0) · validator',
+    stage: 'hybrid',
   },
 ];
 
@@ -212,21 +232,21 @@ export const zones: { id: Zone; y: number; h: number; title: string; sub: string
 export type Place = 'left' | 'right' | 'below' | 'above';
 
 export const narrowLayout: Record<string, { x: number; y: number; place: Place; status?: string }> = {
-  ee: { x: 84, y: 110, place: 'below' },
-  issuing: { x: 176, y: 70, place: 'right' },
-  intA: { x: 176, y: 150, place: 'left' },
-  rootA: { x: 316, y: 140, place: 'below' },
-  intC: { x: 134, y: 300, place: 'left' },
-  bridge: { x: 292, y: 298, place: 'below' },
-  intB: { x: 176, y: 474, place: 'left' },
-  rootB: { x: 296, y: 544, place: 'below' },
+  ee: { x: 84, y: 100, place: 'below' },
+  issuing: { x: 200, y: 70, place: 'right' },
+  intA: { x: 200, y: 150, place: 'left' },
+  rootA: { x: 320, y: 140, place: 'below' },
+  intC: { x: 160, y: 300, place: 'left', status: '✓ (post_quantum, 3)' },
+  bridge: { x: 306, y: 298, place: 'below' },
+  intB: { x: 200, y: 474, place: 'left' },
+  rootB: { x: 300, y: 544, place: 'below' },
 };
 
 /** Latent edges left out of the narrow scene, where they would cross labels. */
 export const narrowSkip: [string, string][] = [['bridge', 'intB']];
 
-export const narrowZones: { id: Zone; y: number; h: number; title: string; sub: string }[] = [
-  { id: 'origin', y: 8, h: 214, title: 'DOMAIN A', sub: 'new hybrid CAs · root traditional' },
-  { id: 'transit', y: 230, h: 164, title: 'OTHER DOMAINS', sub: 'C ‥' },
-  { id: 'rp', y: 402, h: 214, title: 'RECEIVER B', sub: 'τ = (hybrid, 0)' },
+export const narrowZones: { id: Zone; y: number; h: number; title: string; sub: string; stage: Stage }[] = [
+  { id: 'origin', y: 8, h: 214, title: 'DOMAIN A', sub: 'migrating · root traditional', stage: 'traditional' },
+  { id: 'transit', y: 230, h: 164, title: 'OTHER DOMAINS', sub: 'C post-quantum ‥', stage: 'post_quantum' },
+  { id: 'rp', y: 402, h: 214, title: 'RECEIVER B', sub: 'τ = (hybrid, 0)', stage: 'hybrid' },
 ];

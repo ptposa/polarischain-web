@@ -3,6 +3,7 @@ import {
   sceneNodes,
   pathEdges,
   altEdges,
+  candEdges,
   latentEdges,
   rejectedEdge,
   crossEdges,
@@ -52,6 +53,7 @@ const nodeCls = (n: (typeof sceneNodes)[number]) =>
     n.offPath ? 'is-off' : '',
     n.rejected ? 'is-rejected' : '',
     n.id === 'rootB' ? 'is-anchor' : '',
+    n.alternative ? 'is-passed' : '',
   ].join(' ');
 
 /** Label geometry for the narrow drawing. */
@@ -96,23 +98,35 @@ const nLabel = (place: string) => {
             cryptographic floor is (hybrid, 0). The discovery climbs from the certificate through Issuing A′
             and Intermediate A′, the new hybrid keys of A. From there three candidates lead to B. The one
             through a traditional bridge CA is pruned, because that key is below the floor. The one through
-            Intermediate C of domain C is admissible but crosses two boundaries. The one through the
+            Intermediate C of the post-quantum domain C is admissible but crosses two boundaries. The one through the
             cross-certificate that Intermediate B issued to Intermediate A′ is admissible with one crossing,
             costs less, and is the one the receiver prefers. It ends at Root B, the anchor of B. Root A, still
             traditional, is not on the path.
           </desc>
 
-          {zs.map((z) => (
-            <g class={`pd-zone pd-zone--${z.id}`}>
-              <rect x={wide ? 16 : 6} y={z.y} width={wide ? 668 : 374} height={z.h} />
-              <text x={wide ? 36 : 18} y={z.y + (wide ? 24 : 20)} class="pd-zone__title">
-                {z.title}
-              </text>
-              <text x={wide ? 36 : 18} y={z.y + (wide ? 40 : 34)} class="pd-zone__sub">
-                {z.sub}
-              </text>
-            </g>
-          ))}
+          {zs.map((z) => {
+            // The dot and the tag of each domain are those of Table 7.
+            const zx = wide ? 36 : 18;
+            const ty = z.y + (wide ? 24 : 20);
+            const right = wide ? 668 : 368;
+            const cw = z.stage.length * 6 + 12;
+            return (
+              <g class={`pd-zone pd-zone--${z.id}`}>
+                <rect x={wide ? 16 : 6} y={z.y} width={wide ? 668 : 374} height={z.h} />
+                <circle cx={zx + 3} cy={ty - 4} r="3.5" class={`pd-zone__dot pd-st--${z.stage}`} />
+                <text x={zx + 13} y={ty} class="pd-zone__title">
+                  {z.title}
+                </text>
+                <text x={zx + 13} y={ty + (wide ? 16 : 14)} class="pd-zone__sub" set:html={sub(z.sub)} />
+                <g class={`pd-chip pd-st--${z.stage}`}>
+                  <rect x={right - cw} y={ty - 11} width={cw} height="15" />
+                  <text x={right - cw / 2} y={ty} text-anchor="middle">
+                    {z.stage}
+                  </text>
+                </g>
+              </g>
+            );
+          })}
 
           <g class="pd-latent">
             {latentFor(v).map((e) => (
@@ -122,10 +136,11 @@ const nLabel = (place: string) => {
 
           <path class="pd-reject" d={reject.d} data-pd-reject data-len={reject.len.toFixed(1)} />
 
-          <g class="pd-alt is-passed" data-pd-alt>
-            {altEdges.map((e, i) => {
+          <g class="pd-cand is-settled" data-pd-cand>
+            {candEdges.map((e, i) => {
               const s = seg(v, e);
-              return <path d={s.d} data-alt={i} data-len={s.len.toFixed(1)} />;
+              const alt = altEdges.some((a) => same(a, e));
+              return <path d={s.d} class={alt ? 'is-alt' : ''} data-cand={i} data-len={s.len.toFixed(1)} />;
             })}
           </g>
 
@@ -140,10 +155,14 @@ const nLabel = (place: string) => {
             const p = at(v, n.id);
             const marker =
               n.kind === 'ee' ? (
-                <g transform="translate(-14 -12)" class="pd-cert">
-                  <rect x="0" y="0" width="28" height="22" />
-                  <path d="M5 6 H21 M5 10 H23 M5 14 H15" />
-                  <circle cx="22" cy="18" r="3.5" />
+                <g transform="translate(-16 -13)" class="pd-cert">
+                  <rect class="pd-cert__sheet" x="0" y="0" width="32" height="24" />
+                  <rect class="pd-cert__frame" x="2.5" y="2.5" width="27" height="19" />
+                  <path class="pd-cert__head" d="M6.5 7.5 H18" />
+                  <path class="pd-cert__lines" d="M6.5 11.5 H16 M6.5 15 H13" />
+                  <path class="pd-cert__ribbon" d="M21.6 16.5 L20.4 25.5 L23.2 23.9 L26 25.5 L24.8 16.5" />
+                  <circle class="pd-cert__seal" cx="23.2" cy="14" r="4.4" />
+                  <circle class="pd-cert__core" cx="23.2" cy="14" r="1.9" />
                 </g>
               ) : (
                 <>
@@ -273,8 +292,7 @@ const nLabel = (place: string) => {
     color: var(--deny);
   }
   .pd__status[data-state='alt'] {
-    color: var(--pd-cyan-50);
-    opacity: 0.75;
+    color: var(--text-soft);
   }
   .pd__status[data-state='found'] {
     color: var(--pd-cyan-50);
@@ -304,6 +322,35 @@ const nLabel = (place: string) => {
     letter-spacing: 0.04em;
     fill: var(--text-muted);
   }
+  .pd-zone__sub :global(.pd-lv--hybrid) {
+    fill: var(--hybrid);
+  }
+
+  /* The stage of each domain: a dot and a tag, as in Table 7. */
+  .pd-st--traditional {
+    color: var(--classical);
+  }
+  .pd-st--hybrid {
+    color: var(--hybrid);
+  }
+  .pd-st--post_quantum {
+    color: var(--pq);
+  }
+  .pd-zone__dot {
+    fill: currentColor;
+    stroke: none;
+  }
+  .pd-chip rect {
+    fill: currentColor;
+    fill-opacity: 0.14;
+    stroke: none;
+  }
+  .pd-chip text {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: currentColor;
+  }
+
   .pd-zone--origin rect {
     stroke: rgba(128, 157, 189, 0.55);
   }
@@ -340,18 +387,20 @@ const nLabel = (place: string) => {
     opacity: 0.55;
   }
 
-  /* An admissible path the receiver does not prefer: drawn in the light
-     cyan while it is found, then left as a faint dashed trace. */
-  .pd-alt path {
+  /* The candidates, thin and neutral while the search finds them; once the
+     preferred path is drawn over them in cyan, the one it beat is left as a
+     faint dashed trace. */
+  .pd-cand path {
     fill: none;
-    stroke: var(--pd-cyan-50);
-    stroke-width: 1.3;
+    stroke: var(--text-soft);
+    stroke-width: 1;
     stroke-linecap: round;
+    opacity: 0.8;
     transition: opacity 0.6s;
   }
-  .pd-alt.is-passed path {
+  .pd-cand.is-settled path.is-alt {
     stroke-dasharray: 2 4;
-    opacity: 0.45;
+    opacity: 0.4;
   }
   .pd-node.is-passed {
     opacity: 0.6;
@@ -360,7 +409,7 @@ const nLabel = (place: string) => {
   .pd-path path {
     fill: none;
     stroke: var(--pd-cyan);
-    stroke-width: 1.6;
+    stroke-width: 2.2;
     stroke-linecap: round;
   }
   .pd-path.is-flowing path {
@@ -396,16 +445,40 @@ const nLabel = (place: string) => {
     stroke-width: 1;
   }
 
-  .pd-cert rect,
-  .pd-cert circle {
+  /* A certificate: a sheet with an inner border, a heading and two lines,
+     and a seal with its ribbon. */
+  .pd-cert__sheet {
     fill: var(--ground);
     stroke: var(--pd-origin);
     stroke-width: 1.1;
   }
-  .pd-cert path {
+  .pd-cert__frame {
     fill: none;
     stroke: var(--pd-origin);
+    stroke-width: 0.6;
+    opacity: 0.5;
+  }
+  .pd-cert__head {
+    stroke: var(--text-soft);
+    stroke-width: 1.6;
+  }
+  .pd-cert__lines {
+    stroke: var(--pd-origin);
     stroke-width: 0.8;
+  }
+  .pd-cert__ribbon {
+    fill: var(--ground);
+    stroke: var(--pd-origin);
+    stroke-width: 0.9;
+    stroke-linejoin: round;
+  }
+  .pd-cert__seal {
+    fill: var(--ground);
+    stroke: var(--pd-origin);
+    stroke-width: 1.1;
+  }
+  .pd-cert__core {
+    fill: var(--pd-origin);
   }
 
   .pd-t {
@@ -429,8 +502,9 @@ const nLabel = (place: string) => {
     font-size: 10px;
     fill: var(--text-soft);
   }
+  /* The DNS name in the colour it has everywhere on the site. */
   .pd-node--ee .pd-f {
-    fill: var(--text-muted);
+    fill: var(--dns);
   }
   .pd-k {
     fill: var(--text-muted);

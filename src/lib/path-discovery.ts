@@ -3,10 +3,11 @@
  *
  * The markup ships the finished scene, so it reads correctly without script
  * and with reduced motion. When the figure scrolls into view the scene is
- * cleared and replayed: each CA is typed in as the discovery reaches it, one
- * candidate is pruned by the floor, two admissible candidates are drawn from
- * the certificate up to the receiver, the costlier one is left as a faint
- * trace, and once the path is selected its dashes flow up to the anchor.
+ * cleared and replayed: each CA is typed in as the discovery reaches it and
+ * the candidates are drawn thin and neutral, one is pruned by the floor, two
+ * admissible ones reach the anchor of the receiver, and the preferred one is
+ * then drawn over them in cyan, while the costlier one is left as a faint
+ * trace. Once the path is selected its dashes flow up to the anchor.
  */
 
 type StatusState = 'search' | 'eval' | 'reject' | 'alt' | 'found';
@@ -28,8 +29,8 @@ function setup(root: HTMLElement): void {
   const pathG = q<SVGGElement>('[data-pd-path]');
   const probe = q<SVGPathElement>('[data-pd-reject]');
   const segs = Array.from(root.querySelectorAll<SVGPathElement>('[data-seg]'));
-  const altG = q<SVGGElement>('[data-pd-alt]');
-  const alts = Array.from(root.querySelectorAll<SVGPathElement>('[data-alt]'));
+  const candG = q<SVGGElement>('[data-pd-cand]');
+  const cands = Array.from(root.querySelectorAll<SVGPathElement>('[data-cand]'));
   const node = (id: string): SVGGElement | null => q<SVGGElement>(`[data-node="${id}"]`);
   const latent = Array.from(root.querySelectorAll<SVGPathElement>('.pd-latent path'));
 
@@ -115,8 +116,8 @@ function setup(root: HTMLElement): void {
   function reset(): void {
     root!.setAttribute('data-playing', '');
     pathG?.classList.remove('is-flowing');
-    altG?.classList.remove('is-passed');
-    [...segs, ...alts].forEach((s) => {
+    candG?.classList.remove('is-settled');
+    [...segs, ...cands].forEach((s) => {
       const len = s.dataset.len ?? '0';
       s.style.transition = 'none';
       s.style.strokeDasharray = len;
@@ -144,9 +145,9 @@ function setup(root: HTMLElement): void {
     if (!(await wait(300, id))) return;
     setStatus('evaluating Φ and τ…', 'eval');
 
-    if (!(await step(() => drawSeg(0, 650, id)))) return;
+    if (!(await step(() => drawSeg(0, 550, id, cands)))) return;
     if (!(await step(() => typeNode('issuing', id)))) return;
-    if (!(await step(() => drawSeg(1, 600, id)))) return;
+    if (!(await step(() => drawSeg(1, 500, id, cands)))) return;
     if (!(await step(() => typeNode('intA', id)))) return;
     if (!(await step(() => typeNode('rootA', id, 6)))) return;
     if (!(await wait(250, id))) return;
@@ -170,34 +171,37 @@ function setup(root: HTMLElement): void {
     }
     setStatus('evaluating Φ and τ…', 'eval');
 
-    // Through domain C: admissible, with two crossings.
-    if (!(await step(() => drawSeg(0, 750, id, alts)))) return;
+    // Through the post-quantum domain C: admissible, with two crossings.
+    if (!(await step(() => drawSeg(2, 700, id, cands)))) return;
     if (!(await step(() => typeNode('intC', id)))) return;
-    if (!(await step(() => drawSeg(1, 750, id, alts)))) return;
+    if (!(await step(() => drawSeg(3, 700, id, cands)))) return;
     if (!(await step(() => typeNode('intB', id)))) return;
     setStatus('admissible via C · 2 crossings', 'alt');
     if (!(await wait(900, id))) return;
 
     // Through the cross-certificate of Intermediate B: one crossing.
     setStatus('evaluating Φ and τ…', 'eval');
-    if (!(await step(() => drawSeg(2, 850, id)))) return;
+    if (!(await step(() => drawSeg(4, 800, id, cands)))) return;
     setStatus('admissible direct · 1 crossing', 'alt');
-    if (!(await wait(900, id))) return;
+    if (!(await wait(800, id))) return;
+    if (!(await step(() => drawSeg(5, 550, id, cands)))) return;
+    if (!(await step(() => typeNode('rootB', id)))) return;
+    if (!(await wait(400, id))) return;
 
-    // Prefer: the direct path costs one boundary less.
-    alts.forEach((s) => {
+    // Prefer: the direct path costs one boundary less. It is drawn in cyan
+    // over the candidates, and the path through C is left as a faint trace.
+    setStatus('preferred: least cost W', 'eval');
+    cands.forEach((s) => {
       s.style.transition = 'none';
       s.style.strokeDasharray = '';
       s.style.strokeDashoffset = '';
     });
-    altG?.classList.add('is-passed');
+    candG?.classList.add('is-settled');
     node('intC')?.classList.add('is-passed');
-    setStatus('preferred: least cost W', 'eval');
-    if (!(await wait(900, id))) return;
-
-    if (!(await step(() => drawSeg(3, 650, id)))) return;
-    if (!(await step(() => typeNode('rootB', id)))) return;
-    if (!(await wait(250, id))) return;
+    for (let i = 0; i < segs.length; i++) {
+      if (!(await step(() => drawSeg(i, 380, id)))) return;
+    }
+    if (!(await wait(300, id))) return;
 
     segs.forEach((s) => {
       s.style.transition = 'none';
