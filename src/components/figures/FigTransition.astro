@@ -169,8 +169,10 @@ const states = [
         {v.g.nodes.map((n) => {
           const cx = n.x + v.g.w / 2;
           const name = <text x={cx} y={n.y + 16} text-anchor="middle" class="t-strong tr-name" set:html={n.name} />;
+          // A DNS name is set in mono and in its own colour, as everywhere on
+          // the site; when the client falls it keeps the face and takes the red.
           const lvl = (cls: string) => (
-            <text x={cx} y={n.y + 33} text-anchor="middle" class:list={['t-tiny', cls]}>
+            <text x={cx} y={n.y + 33} text-anchor="middle" class:list={[n.dns ? 't-mono tr-dns' : 't-tiny', cls]}>
               {n.lvl}
             </text>
           );
@@ -308,6 +310,10 @@ const states = [
   /* An element of another step must not take the pointer or the focus. */
   .tr [data-on] {
     pointer-events: none;
+  }
+
+  .tr-dns {
+    font-size: 10px;
   }
 
   .tr__controls {
