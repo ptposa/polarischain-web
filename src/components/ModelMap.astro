@@ -10,7 +10,7 @@ interface Props {
 const { active } = Astro.props;
 
 const pieces = [
-  { id: 'model-edge', n: '6.1', name: 'Graph', m: 'G|<sub>t</sub>', text: 'Keys as nodes, each with its level; certificates as edges, with their constraints Φ.' },
+  { id: 'model-edge', n: '6.1', name: 'Edges', m: 'E|<sub>t</sub>', text: 'Certificates between CA keys, valid at the instant t, as edges with their constraints Φ.' },
   { id: 'model-policy', n: '6.2', name: 'Policy', m: 'π<sub>d</sub>', text: 'What belongs to the receiver: anchors, floor τ<sub>d</sub>, algorithm lists, purposes, freshness.' },
   { id: 'model-cost', n: '6.3', name: 'Cost', m: 'w<sub>d</sub>', text: 'Common facts of each edge, priced by the receiver. Posture is a floor, not a cost.' },
   { id: 'model-state', n: '6.4', name: 'State', m: 's, δ', text: 'What the validation carries along a path, certificate by certificate.' },

@@ -15,20 +15,12 @@ import Where from '../Where.astro';
 // set:html, so their braces need no escaping.
 // Each formula is a set of rows, one per equation. On a phone a row breaks
 // only where B stands (after = or ⟺, before ∧ or ∨), with the lines that
-// follow indented; elsewhere B is a plain space. A row given as a pair holds
-// two equations side by side on a wide screen, one under the other on a phone;
-// a row given as { cont } goes on with the equation above it, indented.
+// follow indented; elsewhere B is a plain space. Every equation has a row of
+// its own on any screen; a row given as { cont } goes on with the equation
+// above it, indented.
 const row = (r: string, cls = 'eqrow') => `<span class="${cls}">${r}</span>`;
-const R = (...rows: (string | [string, string] | { cont: string })[]) =>
-  rows
-    .map((r) =>
-      Array.isArray(r)
-        ? `<span class="eqpair">${row(r[0])}<span class="eqsep">&emsp;</span>${row(r[1])}</span>`
-        : typeof r === 'string'
-          ? row(r)
-          : row(r.cont, 'eqrow eqrow--cont'),
-    )
-    .join('');
+const R = (...rows: (string | { cont: string })[]) =>
+  rows.map((r) => (typeof r === 'string' ? row(r) : row(r.cont, 'eqrow eqrow--cont'))).join('');
 const B = '<span class="mbr"> </span>';
 // Words inside a formula, in the colour of the text and not of the notation.
 const w = (x: string) => `<span class="eqt">${x}</span>`;
@@ -42,12 +34,14 @@ const eqFloor = R(
   `ℓ(u) ⪰ τ &nbsp;⟺&nbsp;${B}stage(u) ≥ τ<sup>stage</sup>${B}∧ nist_category(u) ≥ τ<sup>cat</sup>`,
 );
 const eqCost = R(
-  ['b(e) = |pk(dst(e))| + |sig(e)|', 'w<sub>d</sub>(e) = b(e) + κ<sub>d</sub> · c<sub>dist</sub>(e)'],
+  'b(e) = |pk(dst(e))| + |sig(e)|',
+  'w<sub>d</sub>(e) = b(e) + κ<sub>d</sub> · c<sub>dist</sub>(e)',
   'W<sub>d</sub>(P) = ∑<sub>e ∈ P</sub> w<sub>d</sub>(e)',
 );
 const eqState = R(
   'S = ℕ<sub>∞</sub> × 𝒯 × 𝒯 × 𝒢<sub>pol</sub> × ℕ<sub>∞</sub><sup>3</sup> × 2<sup>OID</sup>',
-  ['δ : S × E → S ∪ {⊥}', 'fin<sub>d,t</sub> : V × S × 𝒳 → 𝒪 ∪ {⊥}'],
+  'δ : S × E → S ∪ {⊥}',
+  'fin<sub>d,t</sub> : V × S × 𝒳 → 𝒪 ∪ {⊥}',
 );
 const eqAdm = R(
   `P<sub>adm</sub>(d, c, t, τ) =${B}{ P ∈ Paths<sub>d,τ</sub>(t) ∩ 𝒰<sub>d</sub> :`,
