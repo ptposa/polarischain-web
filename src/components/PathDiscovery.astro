@@ -105,15 +105,23 @@ const nLabel = (place: string) => {
           </desc>
 
           {zs.map((z) => {
-            const zx = wide ? 36 : 18;
-            const ty = z.y + (wide ? 24 : 20);
+            // The title of each band goes in a tag tinted with its colour. The
+            // title is monospaced, 0.6em a character plus its letter-spacing:
+            // 0.14em wide, 0.1em on phones, where the tag must stay clear of
+            // the path through C.
+            const zx = wide ? 36 : 22;
+            const ty = z.y + (wide ? 25 : 21);
+            const fs = wide ? 11 : 10;
+            const ls = wide ? 0.14 : 0.1;
+            const tw = z.title.length * fs * (0.6 + ls) - fs * ls;
             return (
               <g class={`pd-zone pd-zone--${z.id}`}>
                 <rect x={wide ? 16 : 6} y={z.y} width={wide ? 668 : 374} height={z.h} />
+                <rect class="pd-zone__tag" x={zx - 7} y={ty - fs - 2} width={tw + 15} height={fs + 7} />
                 <text x={zx} y={ty} class="pd-zone__title">
                   {z.title}
                 </text>
-                <text x={zx} y={ty + (wide ? 16 : 14)} class="pd-zone__sub" set:html={sub(z.sub)} />
+                <text x={zx - 7} y={ty + (wide ? 21 : 19)} class="pd-zone__sub" set:html={sub(z.sub)} />
               </g>
             );
           })}
@@ -180,21 +188,15 @@ const nLabel = (place: string) => {
               const left = n.side === 'left';
               const tx = left ? -15 : 15;
               const anchor = left ? 'end' : 'start';
-              // The domain goes in a tag. The labels are monospaced, 6 units a
-              // character at 10px, and the key DOMAIN with its space takes 7
-              // characters of 6.8 (letter-spacing of 0.08em).
-              const dw = n.domain.length * 6 + 8;
-              const dx = left ? tx - dw + 4 : tx + 47.6 - 4;
               return (
                 <g class={nodeCls(n)} data-node={n.id} transform={`translate(${p.x} ${p.y})`}>
                   {marker}
                   <text x={tx} y="5" text-anchor={anchor} class="pd-t" data-type={n.title}>
                     {n.title}
                   </text>
-                  <rect class="pd-dom" x={dx} y="14" width={dw} height="12.5" />
                   <text x={tx} y="23" text-anchor={anchor} class="pd-f">
                     <tspan class="pd-k">DOMAIN </tspan>
-                    <tspan class="pd-dom__t" data-type={n.domain}>{n.domain}</tspan>
+                    <tspan data-type={n.domain}>{n.domain}</tspan>
                   </text>
                   <text x={tx} y="37" text-anchor={anchor} class="pd-f">
                     <tspan class="pd-k">ROLE </tspan>
@@ -322,24 +324,20 @@ const nLabel = (place: string) => {
     fill: var(--hybrid);
   }
 
-  /* The domain of each key, in a tag tinted with the colour of its band:
-     the colour says where the key is, not its stage. */
-  .pd-dom {
-    fill: currentColor;
-    fill-opacity: 0.16;
+  /* Two classes, so the dashed outline of the band does not reach the tag. */
+  .pd-zone .pd-zone__tag {
     stroke: none;
+    stroke-dasharray: none;
+    fill-opacity: 0.14;
   }
-  .pd-node--origin {
-    color: var(--pd-origin);
+  .pd-zone--origin .pd-zone__tag {
+    fill: var(--pd-origin);
   }
-  .pd-node--transit {
-    color: var(--pd-transit);
+  .pd-zone--transit .pd-zone__tag {
+    fill: var(--pd-transit);
   }
-  .pd-node--rp {
-    color: var(--pd-rp);
-  }
-  .pd-dom__t {
-    fill: currentColor;
+  .pd-zone--rp .pd-zone__tag {
+    fill: var(--pd-rp);
   }
 
   .pd-zone--origin rect {
@@ -605,7 +603,8 @@ const nLabel = (place: string) => {
       font-size: 0.62rem;
     }
     .pd-zone__title {
-      font-size: 10.5px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
     }
     .pd-zone__sub {
       font-size: 9.5px;

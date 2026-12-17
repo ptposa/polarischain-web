@@ -200,15 +200,15 @@ export const zones: { id: Zone; y: number; h: number; title: string; sub: string
     id: 'origin',
     y: 16,
     h: 214,
-    title: 'DOMAIN A · altair.example',
-    sub: 'Migrating · root still traditional',
+    title: 'CLIENT · DOMAIN A',
+    sub: 'altair.example · root still traditional',
   },
   {
     id: 'transit',
     y: 246,
     h: 176,
     title: 'OTHER DOMAINS · C ‥',
-    sub: 'More domains of the federation',
+    sub: 'More of the federation, and a bridge',
   },
   {
     id: 'rp',
@@ -240,7 +240,7 @@ export const narrowLayout: Record<string, { x: number; y: number; place: Place; 
 export const narrowSkip: [string, string][] = [['bridge', 'intB']];
 
 export const narrowZones: { id: Zone; y: number; h: number; title: string; sub: string }[] = [
-  { id: 'origin', y: 8, h: 214, title: 'DOMAIN A', sub: 'migrating · root traditional' },
-  { id: 'transit', y: 230, h: 164, title: 'OTHER DOMAINS', sub: 'C ‥' },
-  { id: 'rp', y: 402, h: 214, title: 'RECEIVER B', sub: 'τ = (hybrid, 0)' },
+  { id: 'origin', y: 8, h: 214, title: 'CLIENT · DOMAIN A', sub: 'root still traditional' },
+  { id: 'transit', y: 230, h: 164, title: 'OTHER DOMAINS · C ‥', sub: 'more, and a bridge' },
+  { id: 'rp', y: 402, h: 214, title: 'RECEIVER · DOMAIN B', sub: 'τ = (hybrid, 0)' },
 ];
