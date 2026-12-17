@@ -171,17 +171,51 @@ const where12 = [
     line-height: 1.35;
     padding: 0.15em 0;
   }
+  /* On a phone each case reads in the order a reader asks it: first the
+     condition, in a smaller size, then what it demands, indented under it,
+     and a hairline between one case and the next. */
   @media (max-width: 640px) {
     .eq__body :global(.eqf) {
-      align-items: flex-start;
+      display: flex;
+      align-items: stretch;
+      gap: 0.35em;
     }
     .eq__body :global(.eqc) {
-      grid-template-columns: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
       row-gap: 0;
+      margin-left: 0.1em;
+      padding-left: 0.8em;
     }
     .eq__body :global(.eqc > span:nth-child(even)) {
-      margin-bottom: 0.4em;
-      padding-left: 1em;
+      padding-top: 0.5em;
+      font-size: 0.9em;
+      white-space: normal;
+    }
+    .eq__body :global(.eqc > span:nth-child(odd)) {
+      padding: 0.1em 0 0.5em 1em;
+    }
+    .eq__body :global(.eqc > span:nth-child(4)),
+    .eq__body :global(.eqc > span:nth-child(6)) {
+      border-top: 1px solid var(--rule);
+    }
+    .eq__body :global(.eqc > span:nth-child(1)) {
+      order: 2;
+    }
+    .eq__body :global(.eqc > span:nth-child(2)) {
+      order: 1;
+    }
+    .eq__body :global(.eqc > span:nth-child(3)) {
+      order: 4;
+    }
+    .eq__body :global(.eqc > span:nth-child(4)) {
+      order: 3;
+    }
+    .eq__body :global(.eqc > span:nth-child(5)) {
+      order: 6;
+    }
+    .eq__body :global(.eqc > span:nth-child(6)) {
+      order: 5;
     }
   }
 </style>

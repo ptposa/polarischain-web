@@ -13,26 +13,56 @@ import Where from '../Where.astro';
 // The section follows chapter 3 of the thesis, in its short version of
 // 16 November 2026. Formulas are written as markup and rendered with
 // set:html, so their braces need no escaping.
-const eqGraph = 'G|<sub>t</sub> = ( V, E|<sub>t</sub>, src, dst, w, Φ )';
-const eqInstant = 'E|<sub>t</sub> = { e ∈ E : t ∈ time(e) }';
-const eqLife = 'life<sub>d</sub>(e) = { t ∈ time(e) : rev<sub>d</sub>(e, t) = <code>good</code> }';
-const eqPolicy =
-  'π<sub>d</sub> = ( TP<sub>d</sub>, κ<sub>d</sub>, τ<sub>d</sub>, A<sub>d</sub><sup>key</sup>, A<sub>d</sub><sup>sig</sup>, σ<sub>d</sub>, L<sub>d</sub>, F<sub>d</sub>, D<sub>d</sub> )';
-const eqFloor =
-  'ℓ(u) ⪰ τ &nbsp;⟺&nbsp; stage(u) ≥ τ<sup>stage</sup> ∧ nist_category(u) ≥ τ<sup>cat</sup>';
-const eqCost =
-  'b(e) = |pk(dst(e))| + |sig(e)| &emsp; w<sub>d</sub>(e) = b(e) + κ<sub>d</sub> · c<sub>dist</sub>(e) <br />W<sub>d</sub>(P) = ∑<sub>e ∈ P</sub> w<sub>d</sub>(e)';
-const eqState =
-  'S = ℕ<sub>∞</sub> × 𝒯 × 𝒯 × 𝒢<sub>pol</sub> × ℕ<sub>∞</sub><sup>3</sup> × 2<sup>OID</sup><br />δ : S × E → S ∪ {⊥} &emsp; fin<sub>d,t</sub> : V × S × 𝒳 → 𝒪 ∪ {⊥}';
-const eqAdm =
-  'P<sub>adm</sub>(d, c, t, τ) = { P ∈ Paths<sub>d,τ</sub>(t) ∩ 𝒰<sub>d</sub> :<br />fresh<sub>d</sub>(M, t) ∧ ℓ(pk(c)) ⪰ τ ∧ P ⊨<sub>d,c</sub> Φ ∧ ∀i ∈ {1, …, h+1} : status<sub>t</sub>(P, i) }';
-const eqStatus =
-  'status<sub>t</sub>(P, i) ⟺ exempt(x<sub>i</sub>) ∨ ( ( i = 1 ∨ crl(e<sub>i−1</sub>) ) ∧ rev<sub>d</sub>(x<sub>i</sub>, t) = <code>good</code> )';
-const eqSel =
-  'P*<sub>d</sub>(c) = Sel( arg min<sub>P ∈ P<sub>adm</sub></sub> W<sub>d</sub>(P) )<br />k(P) = ( W<sub>d</sub>(P), h, id<sub>tp</sub>, (id(e<sub>1</sub>), …, id(e<sub>h</sub>)) )';
-const eqCone =
-  'Cone<sub>d</sub>(M, t) = { v : a path of E<sub>d,τ<sub>d</sub><sup>r</sup></sub>|<sub>t</sub> leads from v<sub>tp</sub> to v, for some tp ∈ TP<sub>d</sub>(t) }';
-
+// Each formula is a set of rows, one per equation. On a phone a row breaks
+// only where B stands (after = or ⟺, before ∧ or ∨), with the lines that
+// follow indented; elsewhere B is a plain space. A row given as a pair holds
+// two equations side by side on a wide screen, one under the other on a phone;
+// a row given as { cont } goes on with the equation above it, indented.
+const row = (r: string, cls = 'eqrow') => `<span class="${cls}">${r}</span>`;
+const R = (...rows: (string | [string, string] | { cont: string })[]) =>
+  rows
+    .map((r) =>
+      Array.isArray(r)
+        ? `<span class="eqpair">${row(r[0])}<span class="eqsep">&emsp;</span>${row(r[1])}</span>`
+        : typeof r === 'string'
+          ? row(r)
+          : row(r.cont, 'eqrow eqrow--cont'),
+    )
+    .join('');
+const B = '<span class="mbr"> </span>';
+// Words inside a formula, in the colour of the text and not of the notation.
+const w = (x: string) => `<span class="eqt">${x}</span>`;
+const eqGraph = R('G|<sub>t</sub> = ( V, E|<sub>t</sub>, src, dst, w, Φ )');
+const eqInstant = R('E|<sub>t</sub> = { e ∈ E : t ∈ time(e) }');
+const eqLife = R(`life<sub>d</sub>(e) =${B}{ t ∈ time(e) : rev<sub>d</sub>(e, t) = <code>good</code> }`);
+const eqPolicy = R(
+  `π<sub>d</sub> =${B}( TP<sub>d</sub>, κ<sub>d</sub>, τ<sub>d</sub>, A<sub>d</sub><sup>key</sup>, A<sub>d</sub><sup>sig</sup>, σ<sub>d</sub>, L<sub>d</sub>, F<sub>d</sub>, D<sub>d</sub> )`,
+);
+const eqFloor = R(
+  `ℓ(u) ⪰ τ &nbsp;⟺&nbsp;${B}stage(u) ≥ τ<sup>stage</sup>${B}∧ nist_category(u) ≥ τ<sup>cat</sup>`,
+);
+const eqCost = R(
+  ['b(e) = |pk(dst(e))| + |sig(e)|', 'w<sub>d</sub>(e) = b(e) + κ<sub>d</sub> · c<sub>dist</sub>(e)'],
+  'W<sub>d</sub>(P) = ∑<sub>e ∈ P</sub> w<sub>d</sub>(e)',
+);
+const eqState = R(
+  'S = ℕ<sub>∞</sub> × 𝒯 × 𝒯 × 𝒢<sub>pol</sub> × ℕ<sub>∞</sub><sup>3</sup> × 2<sup>OID</sup>',
+  ['δ : S × E → S ∪ {⊥}', 'fin<sub>d,t</sub> : V × S × 𝒳 → 𝒪 ∪ {⊥}'],
+);
+const eqAdm = R(
+  `P<sub>adm</sub>(d, c, t, τ) =${B}{ P ∈ Paths<sub>d,τ</sub>(t) ∩ 𝒰<sub>d</sub> :`,
+  { cont: `fresh<sub>d</sub>(M, t)${B}∧ ℓ(pk(c)) ⪰ τ${B}∧ P ⊨<sub>d,c</sub> Φ${B}∧ ∀i ∈ {1, …, h+1} : status<sub>t</sub>(P, i) }` },
+);
+const eqStatus = R(
+  `status<sub>t</sub>(P, i) ⟺${B}exempt(x<sub>i</sub>)${B}∨ ( ( i = 1 ∨ crl(e<sub>i−1</sub>) )${B}∧ rev<sub>d</sub>(x<sub>i</sub>, t) = <code>good</code> )`,
+);
+const eqSel = R(
+  'P*<sub>d</sub>(c) = Sel( arg min<sub>P ∈ P<sub>adm</sub></sub> W<sub>d</sub>(P) )',
+  `k(P) = ( W<sub>d</sub>(P), h, id<sub>tp</sub>,${B}(id(e<sub>1</sub>), …, id(e<sub>h</sub>)) )`,
+);
+const eqCone = R(
+  `Cone<sub>d</sub>(M, t) = { v :${B}${w('a path of')} E<sub>d,τ<sub>d</sub><sup>r</sup></sub>|<sub>t</sub> ${w('leads from')} v<sub>tp</sub> ${w('to')} v,${B}${w('for some')} tp ∈ TP<sub>d</sub>(t) }`,
+);
 const edgeConds = [
   'The signature verifies with the key <span class="m">src(e)</span>, and the two signature algorithm fields agree (RFC 5280, 6.1.3 (a)(1) and 4.1.1.2).',
   'The issuer field matches the name of the CA that holds <span class="m">src(e)</span> (6.1.3 (a)(4)).',

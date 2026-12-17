@@ -577,6 +577,22 @@ h4 {
   font-size: 0.66em;
 }
 
+/* One row per equation, or a pair of equations side by side. The breaks of
+   a phone (.mbr) are plain spaces on a wide screen. */
+.eq__body .eqrow,
+.eq__body .eqpair {
+  display: block;
+}
+.eq__body .eqpair > .eqrow {
+  display: inline;
+}
+
+/* Words inside a formula (if, verifies the signature) are not notation: they
+   take the colour of the text, and only the symbols keep the ink. */
+.eq__body .eqt {
+  color: var(--text-soft);
+}
+
 .eq__n {
   flex: none;
   font-family: var(--font-body);
@@ -1309,18 +1325,56 @@ a[href^='#ref-'] {
     gap: 0.2rem 1rem;
   }
 
+  /* On a phone a formula is a panel of its own, on a faint wash of its ink,
+     so it is not read as one more line of the text. Each row breaks only at
+     the points the formula marks, and its continuation lines are indented. */
+  .eq {
+    padding: 0.85rem 1rem 0.55rem;
+    background: color-mix(in srgb, var(--ink-eq) 6%, transparent);
+  }
+
   .eq__body,
   .eq--long .eq__body {
     flex: 1 1 100%;
     white-space: normal;
     overflow-x: visible;
-    overflow-wrap: anywhere;
     text-align: left;
     font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  .eq__body .eqrow {
+    padding-left: 1.3em;
+    text-indent: -1.3em;
+  }
+  .eq__body .eqrow--cont {
+    padding-left: 1.3em;
+    text-indent: 0;
+  }
+  .eq__body .eqrow + .eqrow.eqrow--cont {
+    margin-top: 0;
+  }
+  .eq__body .eqpair > .eqrow {
+    display: block;
+  }
+  .eq__body .eqsep {
+    display: none;
+  }
+  .eq__body .eqrow + .eqrow,
+  .eq__body .eqpair + .eqrow,
+  .eq__body .eqrow + .eqpair,
+  .eq__body .eqsep + .eqrow {
+    margin-top: 0.45em;
+  }
+  .eq__body .mbr {
+    display: block;
+    height: 0;
+    font-size: 0;
   }
 
   .eq__n {
     flex: 1 1 100%;
+    font-size: 0.875rem;
     text-align: right;
   }
 
