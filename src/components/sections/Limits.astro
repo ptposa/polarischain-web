@@ -49,7 +49,7 @@ const open = [
   </div>
 
   <div class="tbl-wrap tbl-wrap--measure">
-    <table class="tbl">
+    <table class="tbl claims">
       <caption><b>Table 9.</b> Status of the formal claims.</caption>
       <thead>
         <tr><th scope="col">Claim</th><th scope="col">Status</th><th scope="col">Scope and what is missing</th></tr>
@@ -59,10 +59,10 @@ const open = [
           claims.map(([c, s, d]) => (
             <tr>
               <th scope="row">{c}</th>
-              <td data-label="Status">
+              <td class="st" data-label="Status">
                 <span class={`tag tag--${level(s)}`}>{s}</span>
               </td>
-              <td data-label="Scope">{d}</td>
+              <td class="scope" data-label="Scope">{d}</td>
             </tr>
           ))
         }
@@ -105,5 +105,36 @@ const open = [
     margin: 0.35rem 0 0;
     font-size: 1rem;
     line-height: 1.5;
+  }
+
+  /* Table 9 on phones: the claim with its status tag on the right, and the
+     scope below, without repeating the column names. */
+  @media (max-width: 640px) {
+    .claims tbody tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      column-gap: 0.8rem;
+      row-gap: 0.3rem;
+      align-items: start;
+    }
+    .claims th,
+    .claims td {
+      width: auto;
+      padding: 0;
+    }
+    .claims td::before {
+      content: none;
+    }
+    .claims th {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .claims td.st {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .claims td.scope {
+      grid-column: 1 / -1;
+    }
   }
 </style>

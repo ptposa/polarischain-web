@@ -65,7 +65,7 @@ const checks = [
   </div>
 
   <div class="tbl-wrap tbl-wrap--measure">
-    <table class="tbl">
+    <table class="tbl checks">
       <caption
         ><b>Table 8.</b> What the platform validator can do, checked before building the
         laboratory.</caption
@@ -77,9 +77,9 @@ const checks = [
         {
           checks.map(([when, what, res]) => (
             <tr>
-              <td class="nowrap" data-label="Run">{when}</td>
+              <td class="nowrap when" data-label="Run">{when}</td>
               <th scope="row">{what}</th>
-              <td data-label="Result">{res}</td>
+              <td class="res" data-label="Result">{res}</td>
             </tr>
           ))
         }
@@ -124,34 +124,63 @@ const checks = [
   }
 
 
-  /* Table 7 on phones: one line with the domain and its posture, then its
-     algorithms and its floor, without repeating the column names. */
+  /* Tables 7 and 8 on phones: a head line with the name on the left and the
+     short value on the right (the floor, the date of the run), and the text
+     below it, without repeating the column names. */
   @media (max-width: 640px) {
-    .domains td.dom,
-    .domains td.pos {
-      display: inline;
+    .domains tbody tr,
+    .checks tbody tr {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      column-gap: 0.4rem;
+      row-gap: 0.25rem;
+      align-items: baseline;
+    }
+    .domains td,
+    .checks th,
+    .checks td {
       width: auto;
       padding: 0;
     }
-    .domains td.pos {
-      padding-left: 0.35rem;
+    .domains td::before,
+    .checks td::before {
+      content: none;
     }
-    .domains td.algs {
-      padding-top: 0.3rem;
+    .domains td.dom {
+      grid-column: 1;
+      grid-row: 1;
+      color: var(--text);
+    }
+    .domains td.pos {
+      grid-column: 2;
+      grid-row: 1;
+      color: var(--text);
     }
     .domains td.pos::before {
       content: '· ';
       color: var(--text-muted);
     }
-    .domains td.algs::before,
-    .domains td.floor::before {
-      content: none;
+    .domains td.floor {
+      grid-column: 3;
+      grid-row: 1;
     }
     .domains td.algs {
+      grid-column: 1 / -1;
+      grid-row: 2;
       color: var(--text-soft);
     }
-    .domains td.dom {
-      color: var(--text);
+    .checks th {
+      grid-column: 1 / 3;
+      grid-row: 1;
+    }
+    .checks td.when {
+      grid-column: 3;
+      grid-row: 1;
+      font-size: var(--small-size);
+      color: var(--text-muted);
+    }
+    .checks td.res {
+      grid-column: 1 / -1;
     }
   }
 </style>

@@ -160,10 +160,35 @@ const caps = [
     margin-top: 2rem;
   }
 
+  /* Table 3 on phones stays a table: the component in a narrow column on
+     the left and what falls beside it, so each row takes two or three lines
+     instead of a block of its own. */
   @media (max-width: 640px) {
+    .removed {
+      display: table;
+    }
+    .removed caption {
+      display: table-caption;
+    }
+    .removed tbody {
+      display: table-row-group;
+    }
+    .removed tr {
+      display: table-row;
+    }
+    .removed th,
+    .removed td {
+      display: table-cell;
+      padding: 0.65rem 0;
+      vertical-align: top;
+    }
     .removed th {
-      width: 100%;
-      padding-right: 0;
+      width: 34%;
+      padding-right: 1rem;
+      font-size: 0.875rem;
+    }
+    .removed tbody tr + tr > * {
+      border-top: 1px solid var(--rule);
     }
   }
 </style>
