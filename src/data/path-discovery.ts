@@ -50,7 +50,7 @@ export const sceneNodes: SceneNode[] = [
   {
     id: 'issuing',
     x: 318,
-    y: 84,
+    y: 58,
     zone: 'origin',
     side: 'right',
     kind: 'ca',
@@ -76,7 +76,7 @@ export const sceneNodes: SceneNode[] = [
   {
     id: 'rootA',
     x: 470,
-    y: 132,
+    y: 154,
     zone: 'origin',
     side: 'right',
     kind: 'root',
@@ -187,7 +187,7 @@ export const zones: { id: Zone; y: number; h: number; title: string; sub: string
     y: 16,
     h: 214,
     title: 'DOMAIN A · altair.example',
-    sub: 'New hybrid keys for its CAs · root still traditional',
+    sub: 'New hybrid CAs · root still traditional',
   },
   {
     id: 'transit',
@@ -216,7 +216,7 @@ export const narrowLayout: Record<string, { x: number; y: number; place: Place; 
   issuing: { x: 176, y: 70, place: 'right' },
   intA: { x: 176, y: 150, place: 'left' },
   rootA: { x: 316, y: 140, place: 'below' },
-  intC: { x: 84, y: 300, place: 'below' },
+  intC: { x: 134, y: 300, place: 'left' },
   bridge: { x: 292, y: 298, place: 'below' },
   intB: { x: 176, y: 474, place: 'left' },
   rootB: { x: 296, y: 544, place: 'below' },
@@ -227,6 +227,6 @@ export const narrowSkip: [string, string][] = [['bridge', 'intB']];
 
 export const narrowZones: { id: Zone; y: number; h: number; title: string; sub: string }[] = [
   { id: 'origin', y: 8, h: 214, title: 'DOMAIN A', sub: 'new hybrid CAs · root traditional' },
-  { id: 'transit', y: 230, h: 164, title: 'OTHER DOMAINS · C ‥', sub: 'more of the federation' },
+  { id: 'transit', y: 230, h: 164, title: 'OTHER DOMAINS', sub: 'C ‥' },
   { id: 'rp', y: 402, h: 214, title: 'RECEIVER B', sub: 'τ = (hybrid, 0)' },
 ];
