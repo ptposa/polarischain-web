@@ -144,21 +144,24 @@ function setup(root: HTMLElement): void {
     return wait(ms, runId);
   }
 
+  // Hides a line before it is drawn: one dash as long as the line, pushed
+  // one unit past its own length into a gap longer than the line. The length
+  // is measured, not read from data-len, which is rounded. Either end left on
+  // the edge of the dash would show its round cap as a dot on the node.
+  function hide(s: SVGPathElement): void {
+    const len = s.getTotalLength();
+    s.style.transition = 'none';
+    s.style.strokeDasharray = `${len} ${len + 4}`;
+    s.style.strokeDashoffset = `${len + 1}`;
+  }
+
   function reset(): void {
     root!.setAttribute('data-playing', '');
     pathG?.classList.remove('is-flowing');
     candG?.classList.remove('is-settled');
-    [...segs, ...cands].forEach((s) => {
-      const len = s.dataset.len ?? '0';
-      s.style.transition = 'none';
-      s.style.strokeDasharray = len;
-      s.style.strokeDashoffset = len;
-    });
+    [...segs, ...cands].forEach(hide);
     if (probe) {
-      const len = probe.dataset.len ?? '0';
-      probe.style.transition = 'none';
-      probe.style.strokeDasharray = `${len}`;
-      probe.style.strokeDashoffset = len;
+      hide(probe);
       probe.style.opacity = '0';
     }
     root!.querySelectorAll<SVGGElement>('[data-node]').forEach(clearNode);
