@@ -25,8 +25,8 @@ const cls: Record<string, string> = {
 };
 const tcls = (k: string) => (k === 'ee' ? 't-small' : k === 'anchor' ? 't-strong t-accent' : k === 'bridge' ? 't-strong t-path' : 't-strong');
 const panels = [
-  { title: 'Path 1', anchor: 'Federal Common Policy CA G2', rows: path1 },
-  { title: 'Path 2', anchor: 'Raytheon Technologies Root CA', rows: path2 },
+  { title: 'Path 1', anchor: 'Federal Common Policy CA G2', rows: path1, length: '3 CAs' },
+  { title: 'Path 2', anchor: 'Raytheon Technologies Root CA', rows: path2, length: '6 CAs, two of them bridges' },
 ];
 
 // Each chain is centred in its panel, both ways, so the shorter one does not
@@ -43,14 +43,14 @@ const WIDE = { width: 355, top: 58, height: 206, row: 30, step: 18, gap: 19, cha
 const NARROW = { width: 352, top: 48, height: 0, row: 25, step: 13, gap: 16, char: 6.2 };
 ---
 
-<svg class="svg-fig fig-wide" viewBox="0 0 760 306" role="img" aria-labelledby="tp-t tp-d">
+<svg class="svg-fig fig-wide" viewBox="0 0 760 326" role="img" aria-labelledby="tp-t tp-d">
   <title id="tp-t">One credential, two valid paths</title>
   <desc id="tp-d">The same end-entity certificate validates through three CAs when the Federal Common Policy CA G2 is the installed anchor, and through six, crossing two bridges, when the Raytheon Technologies root is.</desc>
 
   {
     panels.map((p, k) => (
       <g transform={`translate(${10 + k * 385} 10)`}>
-        <rect class="box-plain" x="0" y="0" width="355" height="274" />
+        <rect class="box-plain" x="0" y="0" width="355" height="294" />
         <text x="177" y="24" text-anchor="middle" class="t-title">
           {p.title}
         </text>
@@ -66,11 +66,14 @@ const NARROW = { width: 352, top: 48, height: 0, row: 25, step: 13, gap: 16, cha
             </text>
           </g>
         ))}
+        <text x="177" y="280" text-anchor="middle" class="t-small">
+          {p.length}
+        </text>
       </g>
     ))
   }
 
-  <g transform="translate(10 300)">
+  <g transform="translate(10 320)">
     <rect class="box-accent" x="0" y="-9" width="9" height="10" /><text x="14" y="0" class="t-tiny">Trust anchor</text>
     <rect class="box-path" x="110" y="-9" width="9" height="10" /><text x="124" y="0" class="t-tiny">Bridge CA</text>
     <rect class="box-strong" x="210" y="-9" width="9" height="10" /><text x="224" y="0" class="t-tiny">CA</text>
@@ -78,12 +81,12 @@ const NARROW = { width: 352, top: 48, height: 0, row: 25, step: 13, gap: 16, cha
   </g>
 </svg>
 
-<svg class="svg-fig fig-narrow" viewBox="0 0 360 430" role="img" aria-labelledby="tpn-t">
+<svg class="svg-fig fig-narrow" viewBox="0 0 360 462" role="img" aria-labelledby="tpn-t">
   <title id="tpn-t">One credential, two valid paths</title>
   {
     panels.map((p, k) => {
-      const y0 = k === 0 ? 4 : 176;
-      const h = 56 + p.rows.length * 25;
+      const y0 = k === 0 ? 4 : 192;
+      const h = 72 + p.rows.length * 25;
       return (
         <g transform={`translate(4 ${y0})`}>
           <rect class="box-plain" x="0" y="0" width="352" height={h} />
@@ -102,11 +105,14 @@ const NARROW = { width: 352, top: 48, height: 0, row: 25, step: 13, gap: 16, cha
               </text>
             </g>
           ))}
+          <text x="14" y={h - 12} class="t-tiny">
+            {p.length}
+          </text>
         </g>
       );
     })
   }
-  <g transform="translate(4 424)">
+  <g transform="translate(4 456)">
     <rect class="box-accent" x="0" y="-9" width="9" height="10" /><text x="14" y="0" class="t-tiny">Anchor</text>
     <rect class="box-path" x="76" y="-9" width="9" height="10" /><text x="90" y="0" class="t-tiny">Bridge</text>
     <rect class="box-strong" x="146" y="-9" width="9" height="10" /><text x="160" y="0" class="t-tiny">CA</text>
