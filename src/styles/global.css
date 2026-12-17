@@ -1279,8 +1279,8 @@ a[href^='#ref-'] {
 }
 
 /* On a phone the list keeps its two columns: the symbol in a narrow column
-   as wide as the longest symbol of the list (up to a cap), a hairline, and
-   the explanation beside it in a slightly smaller size. */
+   as wide as the longest symbol of the list (up to a cap), and the
+   explanation beside it in a slightly smaller size. */
 @media (max-width: 560px) {
   .where dl {
     grid-template-columns: fit-content(6.6rem) minmax(0, 1fr);
@@ -1291,8 +1291,7 @@ a[href^='#ref-'] {
     line-height: 1.35;
   }
   .where dd {
-    padding: 0.55rem 0 0.55rem 0.8rem;
-    border-left: 1px solid var(--rule);
+    padding: 0.55rem 0 0.55rem 0.4rem;
     font-size: 0.9375rem;
     line-height: 1.5;
   }
