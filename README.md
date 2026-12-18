@@ -133,4 +133,4 @@ To cite the thesis:
 
 ## 🧭 Inspiration
 
-Just as navigators relied on the **Polaris star**, a fixed reference outside their route, to compute their own position across the ocean, **PolarisChain** stays outside the federation and gives each domain a fixed reference from which to compute its own paths through federated trust.
+Just as navigators relied on the Polaris star, a fixed reference outside their route, to compute their own position across the ocean, PolarisChain stays outside the federation and gives each domain a fixed reference from which to compute its own paths through federated trust.
