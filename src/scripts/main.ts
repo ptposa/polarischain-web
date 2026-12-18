@@ -46,16 +46,50 @@ initPathDiscovery();
 
 /**
  * Margin notes are pinned beside their paragraph on wide screens. A note
- * taller than its paragraph would run into whatever follows, so the
- * paragraph is given at least the height of its note.
+ * taller than its paragraph runs on beside the text that follows, which is
+ * fine while the margin there is free. Only when something below takes the
+ * margin too (another note, a wide figure) is the paragraph lengthened, and
+ * just enough to keep the note clear of it.
  */
+const NOTE_AIR = 10;
+
+/** Top of the first element after `host` that enters the band of `note`. */
+function marginObstacle(host: HTMLElement, note: HTMLElement): number | null {
+  const n = note.getBoundingClientRect();
+  const floor = host.getBoundingClientRect().bottom;
+  const limit = n.bottom + NOTE_AIR;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
+  walker.currentNode = host;
+  // Skip the paragraph and its note, then read on in document order.
+  let el: Node | null = walker.nextSibling() ?? null;
+  for (let up: Node | null = host; !el && up; up = up.parentNode) {
+    walker.currentNode = up;
+    el = walker.nextSibling();
+  }
+  for (; el; el = walker.nextNode()) {
+    const r = (el as Element).getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    if (r.top >= limit) return null; // past the note: the margin was free
+    if (r.bottom > floor && r.right > n.left && r.left < n.right) return r.top;
+  }
+  return null;
+}
+
 function fitMarginNotes(): void {
-  document.querySelectorAll<HTMLElement>('.sn').forEach((note) => {
+  const notes = Array.from(document.querySelectorAll<HTMLElement>('.sn'));
+  notes.forEach((note) => note.parentElement && (note.parentElement.style.minHeight = ''));
+  // In document order, so a paragraph lengthened above moves the ones below.
+  for (const note of notes) {
     const host = note.parentElement;
-    if (!host) return;
-    const pinned = getComputedStyle(note).position === 'absolute';
-    host.style.minHeight = pinned ? `${note.offsetHeight + 10}px` : '';
-  });
+    if (!host || getComputedStyle(note).position !== 'absolute') continue;
+    const h = host.getBoundingClientRect();
+    const overrun = note.getBoundingClientRect().bottom + NOTE_AIR - h.bottom;
+    if (overrun <= 0) continue;
+    const top = marginObstacle(host, note);
+    if (top === null) continue;
+    const shift = note.getBoundingClientRect().bottom + NOTE_AIR - top;
+    if (shift > 0) host.style.minHeight = `${h.height + shift}px`;
+  }
 }
 fitMarginNotes();
 window.addEventListener('resize', fitMarginNotes);
