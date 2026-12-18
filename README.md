@@ -2,7 +2,7 @@
 
 **Navigating trust across federated PKI ecosystems**
 
-PolarisChain is a formal model of the federation that PKI domains have already built, not another federation model. It establishes no trust relationship: it reads the ones that others established by issuing certificates, turns them into a graph and computes over it. Like the polar star for a navigator, it is a fixed reference that stays outside the route.
+PolarisChain is a formal model of the federation that PKI domains have already built, not another federation model. It establishes no trust relationship: it reads the ones that others established by issuing certificates, turns them into a graph and computes over it.
 
 👉 **https://polarischain.org**
 
@@ -11,13 +11,18 @@ PolarisChain is a formal model of the federation that PKI domains have already b
 
 Trust already crosses domains through cross-certificates, bridge CAs and trust lists, but along paths nobody chose. Validating a path is specified; choosing it under your own policy, and knowing what breaks when that policy rises, is not.
 
-PolarisChain models the federation as one common graph of CA keys, which every domain compiles in the same way and each receiver queries with its own policy and its own cryptographic floor. On that graph it offers three capabilities:
+PolarisChain models the federation as one common graph of CA keys, which every domain compiles in the same way and each receiver queries with its own policy and its own cryptographic floor. On that graph it offers three capabilities, Govern, Discover and Audit, and the post-quantum transition runs across them as a change of the floor and of the keys. Removing PolarisChain breaks no relationship of trust: certificates stay signed and any RFC 5280 validator still works.
 
-- **Govern**: before a cross-certificate is signed or a policy changes, it tells which certificates become admissible and which stop being so.
-- **Discover**: inside the handshake, it decides whether an admissible path exists for the presented certificate and, if there are several, which one the receiver prefers.
-- **Audit**: after the decision, it gives its reason, one of seven defined outcomes, with a record that reproduces it.
 
-The post-quantum transition runs across the three as a change of the floor and of the keys. Removing PolarisChain breaks no relationship of trust: certificates stay signed and any RFC 5280 validator still works.
+## 🧠 Key Concepts
+
+- **Federated PKI**: Interconnected certification domains with shared trust relationships
+- **Trust Graph**: One common graph whose nodes are CA keys and whose edges are the CA certificates valid at a given instant
+- **Receiver Policy**: The anchors, cryptographic floor and algorithm lists with which each receiver queries the graph
+- **Govern**: What-if analysis before signing a cross-certificate or changing a policy: which certificates become admissible and which stop being so
+- **Discover**: Inside the handshake, whether an admissible path exists for the presented certificate and which one the receiver prefers
+- **Audit**: The reason for each decision, one of seven defined outcomes, with a record that reproduces it
+- **Interoperability**: Supporting diverse PKI models without replacing existing standards (e.g., PKIX / RFC 5280)
 
 
 ## 🏗️ Project Structure
@@ -87,6 +92,24 @@ The site is fully static. Every push to `main` builds it and publishes it to Git
 - 👨‍🏫 Thesis supervisor: Dr. Mario Aragonés Lozano, Higher Technical School of Telecommunication Engineering (ETSIT), UPV
 
 
+## 🔬 Research Vision
+
+PolarisChain aims to contribute to:
+
+- Scalable trust in global PKI ecosystems
+- Graph-based models of federated trust with explicit, computable governance
+- Post-quantum-ready interoperability strategies (PQ/T hybrid and composite certificates, ML-DSA)
+
+
+## 🤝 Open Source Philosophy
+
+This project embraces an open and collaborative approach to:
+
+- Share knowledge with the cybersecurity community
+- Enable reproducible research
+- Contribute to the evolution of PKI systems
+
+
 ## 📜 License
 
 Copyright © 2026 Jorge Pablo Trías Posa.
@@ -106,3 +129,8 @@ To cite the thesis:
 - ✉️ [jptripos@upv.edu.es](mailto:jptripos@upv.edu.es)
 - 🆔 ORCID [0009-0005-8226-8071](https://orcid.org/0009-0005-8226-8071)
 - 🌐 [polarischain.org](https://polarischain.org)
+
+
+## 🧭 Inspiration
+
+Just as navigators relied on the **Polaris star**, a fixed reference outside their route, to compute their own position across the ocean, **PolarisChain** stays outside the federation and gives each domain a fixed reference from which to compute its own paths through federated trust.
