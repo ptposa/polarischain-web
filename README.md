@@ -102,10 +102,7 @@ To cite the thesis:
 
 ## 📬 Contact
 
-**Jorge Pablo Trías Posa**<br>
-Master's Degree in Cybersecurity and Cyberintelligence<br>
-Polytechnic University of Valencia (UPV)
-
-- ✉️ **Email**: [jptripos@upv.edu.es](mailto:jptripos@upv.edu.es)
-- 🆔 **ORCID**: [0009-0005-8226-8071](https://orcid.org/0009-0005-8226-8071)
-- 🌐 **Website**: [polarischain.org](https://polarischain.org)
+- 👤 Jorge Pablo Trías Posa
+- ✉️ [jptripos@upv.edu.es](mailto:jptripos@upv.edu.es)
+- 🆔 ORCID [0009-0005-8226-8071](https://orcid.org/0009-0005-8226-8071)
+- 🌐 [polarischain.org](https://polarischain.org)
